@@ -1,0 +1,29 @@
+.fa, .fo { position: relative; font-family: Urbanist, sans-serif; color: #fff; }
+.fa__palco, .fo__palco { position: sticky; top: 0; height: 100vh; height: 100svh; margin: 0 var(--m); overflow: hidden; }
+.fa__lato { position: absolute; z-index: 0; top: 0; bottom: 0; left: 0; width: 1px; background: var(--filo); } .fa__lato--d { left: auto; right: 0; }
+.fa__tela { position: absolute; inset: 0; } .fa__tela.sv-video::after { content: none; } .fa__tela canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.fa__elenco { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
+.fa__voce { position: absolute; left: 53%; margin: 0; transform: translateY(-50%); font: 600 clamp(17px, 2.3vw, 46px)/1.15 Urbanist, sans-serif; letter-spacing: -.045em; white-space: nowrap; }
+.fa__insegna { position: absolute; left: 53%; top: 13vh; top: 13svh; margin: 0; font: 400 calc(var(--titolo) * 1.42)/.8 "After", "Arial Black", sans-serif; text-transform: uppercase; letter-spacing: -.035em; }
+.fa__banda { position: absolute; left: 0; right: 0; overflow: hidden; color: #0e0e0f; transition: color .5s .15s; }
+.fa__parole { position: absolute; inset: 0; display: grid; align-items: center; padding-left: clamp(12px, 2.4vw, 46px); } .fa__parola { grid-area: 1 / 1; margin: 0; font: 400 var(--parola, 80px)/.86 "After", "Arial Black", sans-serif; text-transform: uppercase; letter-spacing: -.035em; }
+.fa__frase { position: absolute; left: clamp(12px, 2.4vw, 46px); width: min(40%, 24em); margin: 0; font: 500 clamp(15px, 1.12vw, 20px)/1.28 Urbanist, sans-serif; letter-spacing: -.02em; text-wrap: balance; }
+.fo { height: 415vh; height: 415svh; }
+.fo__insegna { position: absolute; left: 0; right: 0; top: 50%; margin: 0; translate: 0 -50%; text-align: center; padding-left: .035em; font: 400 200px/.8 "After", "Arial Black", sans-serif; text-transform: uppercase; letter-spacing: -.046em; white-space: nowrap; }
+.srv .fo__insegna .rg { display: block; overflow: hidden; } .srv .fo__insegna .rg > span { display: block; }
+.fo__foglio { position: absolute; z-index: 1; box-sizing: border-box; will-change: transform; color: #fff; } .fo__foglio--1 { color: #0e0e0f; } .fo__foglio--2 { outline: 1px solid #4b4f57; outline-offset: -1px; }
+.fo__video { position: absolute; overflow: hidden; } .fo__video video { position: absolute; left: 0; top: -6%; width: 100%; height: 112%; object-fit: cover; }
+.fo__testo { position: absolute; display: grid; align-content: space-between; box-sizing: border-box; padding: clamp(16px, 1.7vw, 34px); }
+.fo__testo h3 { margin: 0; font: 600 calc(var(--titolo) * 1.35)/.86 Urbanist, sans-serif; letter-spacing: -.055em; }
+.fo__testo p { margin: 0; max-width: 20em; font: 500 clamp(15px, 1.12vw, 20px)/1.28 Urbanist, sans-serif; letter-spacing: -.02em; text-wrap: balance; }
+.fo__testo ul { margin: 0; padding: 0; list-style: none; font: 500 clamp(14px, 1vw, 18px)/1.4 Urbanist, sans-serif; letter-spacing: -.02em; }
+.fo__sfoca { position: absolute; left: 0; top: 50%; width: 100%; translate: 0 -50%; opacity: 0; will-change: opacity; }
+.fo__foglio--1 .fo__video { inset: 0 0 36% 0; } .fo__foglio--1 .fo__testo { inset: 64% 0 0 0; grid-template-columns: 1fr auto; } .fo__foglio--1 h3 { grid-column: 1 / 3; } .fo__foglio--1 p, .fo__foglio--1 ul { align-self: end; } .fo__foglio--1 ul { display: grid; grid-template-columns: auto auto; column-gap: 28px; }
+.fo__foglio--2 .fo__testo { inset: 0 0 62% 0; grid-template-columns: 1.25fr 1fr; } .fo__foglio--2 h3 { grid-column: 1 / 3; } .fo__foglio--2 p, .fo__foglio--2 ul { align-self: end; } .fo__foglio--2 ul { text-align: right; } .fo__foglio--2 .fo__video { inset: 38% 1px 1px 1px; }
+.fo__foglio--3 .fo__testo { inset: 0 69% 0 0; } .fo__foglio--3 .fo__video { inset: 0 0 0 31%; }
+
+@media (max-width: 900px) {
+  .fo__foglio--1 .fo__video { bottom: 46%; } .fo__foglio--1 .fo__testo { top: 54%; } .fo__testo h3 { font-size: 38px; } .fo__foglio--3 .fo__testo { inset: 0 0 48% 0; } .fo__foglio--3 .fo__video { inset: 52% 0 0 0; } .fo__foglio--2 .fo__testo { bottom: 54%; } .fo__foglio--2 .fo__video { top: 46%; }
+  .fo__foglio .fo__testo { grid-template-columns: 1fr; } .fo__foglio .fo__testo > * { grid-column: 1; } .fo__foglio .fo__testo ul { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 20px; text-align: left; }
+  .fa__insegna { top: 17svh; } .fa__frase { width: 41%; }
+}

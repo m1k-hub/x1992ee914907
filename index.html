@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="it" data-stile="4">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MKSTUDIO · Studio web</title>
+<meta name="description" content="MKSTUDIO è uno studio web italiano: disegniamo e costruiamo siti su misura, dall'interfaccia al codice, con movimento, video e 3D.">
+<link rel="canonical" href="https://mkstudio.works/">
+<meta property="og:type" content="website"><meta property="og:locale" content="it_IT"><meta property="og:url" content="https://mkstudio.works/"><meta property="og:title" content="MKSTUDIO · Studio web"><meta property="og:description" content="MKSTUDIO è uno studio web italiano: disegniamo e costruiamo siti su misura, dall'interfaccia al codice, con movimento, video e 3D.">
+<script type="application/ld+json">{ "@context": "https://schema.org", "@type": "ProfessionalService", "name": "MKSTUDIO", "url": "https://mkstudio.works/", "email": "hello@mkstudio.works", "description": "MKSTUDIO è uno studio web italiano: disegniamo e costruiamo siti su misura, dall'interfaccia al codice, con movimento, video e 3D.", "areaServed": "IT", "knowsLanguage": "it" }</script>
+<link rel="preload" as="font" type="font/woff2" href="font/After-Regular.woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@200..700&family=Instrument+Serif:ital@1&display=swap">
+
+<script type="importmap">{ "imports": { "three": "./lab/macbook/lib/three.module.min.js" } }</script>
+
+<link rel="modulepreload" href="lab/macbook/lib/three.module.min.js"><link rel="modulepreload" href="lab/macbook/lib/three.core.min.js"><link rel="modulepreload" href="lab/macbook/addons/loaders/GLTFLoader.js"><link rel="modulepreload" href="hero-mac.js"><link rel="modulepreload" href="prelog-tiro.js"><link rel="modulepreload" href="prelog-lente.js"><link rel="modulepreload" href="prelog-attrezzi.js">
+<link rel="preload" as="fetch" href="lab/macbook/macbook.glb" crossorigin><link rel="preload" as="fetch" href="lab/macbook/luci-studio.bin" crossorigin>
+<link rel="stylesheet" href="sito.css">
+<link rel="stylesheet" href="capo.css">
+<link rel="stylesheet" href="prelog.css">
+<link rel="stylesheet" href="centrale/servizi.css">
+<link rel="stylesheet" href="centrale/pannelli.css">
+<link rel="stylesheet" href="centrale/fascia-fogli.css">
+<link rel="stylesheet" href="noi.css">
+<link rel="stylesheet" href="piede.css">
+
+</head>
+<body>
+
+<nav aria-label="Pagina iniziale"><a class="capo__logo" href="/" aria-label="MKSTUDIO"><span class="logo"></span></a></nav>
+
+<header class="capo" id="capo">
+  <i class="capo__sfuma" aria-hidden="true"><i></i></i>
+  <button class="capo__tasto" id="tasto-menu" type="button" aria-expanded="false" aria-controls="menu"><span class="capo__parola"><span>Menu</span><span aria-hidden="true">Chiudi</span></span><i class="croce"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i></button>
+  
+</header>
+
+<div class="menu" id="menu" aria-hidden="true">
+  <div class="menu__buio"></div>
+  <div class="menu__telaio">
+    <nav class="menu__quadro" aria-label="Principale"><div class="menu__dentro">
+      <ul class="menu__voci"><li><a class="menu__voce" href="#servizi"><span class="menu__n"><b>01</b><i class="croce"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i></span><span class="menu__parola"><span>Servizi</span><span aria-hidden="true">Servizi</span></span><i class="menu__freccia"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6.5 1.5 11 6l-4.5 4.5"/></svg></i><i class="menu__filo"></i></a></li><li><a class="menu__voce" href="#lavori"><span class="menu__n"><b>02</b><i class="croce"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i></span><span class="menu__parola"><span>Lavori</span><span aria-hidden="true">Lavori</span></span><i class="menu__freccia"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6.5 1.5 11 6l-4.5 4.5"/></svg></i><i class="menu__filo"></i></a></li><li><a class="menu__voce" href="#noi"><span class="menu__n"><b>03</b><i class="croce"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i></span><span class="menu__parola"><span>Chi siamo</span><span aria-hidden="true">Chi siamo</span></span><i class="menu__freccia"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6.5 1.5 11 6l-4.5 4.5"/></svg></i><i class="menu__filo"></i></a></li><li><a class="menu__voce" href="#contatti"><span class="menu__n"><b>04</b><i class="croce"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i></span><span class="menu__parola"><span>Contatti</span><span aria-hidden="true">Contatti</span></span><i class="menu__freccia"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6.5 1.5 11 6l-4.5 4.5"/></svg></i><i class="menu__filo"></i></a></li></ul>
+      <div class="menu__piede"><p class="menu__testa"><i class="croce"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i><span>Scrivici</span></p><a class="menu__posta" href="mailto:hello@mkstudio.works">hello@mkstudio.works</a><small>Italia, lavoriamo in tutto il mondo</small></div>
+    </div></nav>
+    <i class="menu__croce menu__croce--as"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i><i class="menu__croce menu__croce--ad"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i><i class="menu__croce menu__croce--bs"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i><i class="menu__croce menu__croce--bd"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i>
+  </div>
+</div>
+
+
+
+<div class="scorre" id="scorre" aria-hidden="true"><p class="scorre__riga"><span class="scorre__nastro"></span></p><p class="scorre__riga"><span class="scorre__nastro"></span></p></div>
+<canvas class="tela" id="tela" aria-hidden="true"></canvas>
+
+
+<div class="prelog" id="prelog" aria-hidden="true">
+  <i class="filo filo--o filo--su"></i><i class="filo filo--o filo--giu"></i><i class="filo filo--v filo--sx"></i><i class="filo filo--v filo--dx"></i>
+  <i class="mano" style="--x:-1;--y:-1"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i><i class="mano" style="--x:0;--y:-1"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i><i class="mano" style="--x:1;--y:-1"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i>
+  <i class="mano" style="--x:-1;--y:0"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i><i class="mano" style="--x:1;--y:0"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i>
+  <i class="mano" style="--x:-1;--y:1"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i><i class="mano" style="--x:0;--y:1"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i><i class="mano" style="--x:1;--y:1"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i>
+
+  <p class="pt pt--sx"><span>Web design</span></p>
+  <p class="pt pt--su"><span>Sviluppo</span></p>
+  <p class="pt pt--dx"><span>Identità e video</span></p>
+  <p class="pt pt--nome"><span id="pt-nome">Neve</span></p>
+  <p class="pt pt--indice"><span id="pt-indice">01 / 08</span></p>
+  <p class="pt pt--conta"><span id="pt-conta">000</span></p>
+</div>
+
+
+<main id="top"><section class="hero">
+  <h1 class="solo-voce">MKSTUDIO, studio web italiano: design, sviluppo, identità e video</h1>      
+  <div class="h4-chi">
+    <p class="h4-etichetta"><i class="croce"><svg viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="4" rx=".22"/><rect x="4" y="5" width="1" height="4" rx=".22"/><rect x="0" y="4" width="4" height="1" rx=".22"/><rect x="5" y="4" width="4" height="1" rx=".22"/></svg></i><span>Chi siamo</span></p>
+    <p class="h4-frase h4-frase--stretta"><span class="rg"><span>Il primo contatto</span></span><span class="rg"><span>con il tuo brand</span></span><span class="rg"><span>è il sito web.</span></span></p>
+  </div>
+  
+  <p class="angolo angolo--sx"><span class="rg"><span>Siamo uno studio web italiano.</span></span><span class="rg"><span>Disegniamo e costruiamo siti,</span></span><span class="rg"><span>dalla prima idea al codice.</span></span></p>
+  
+  <p class="angolo angolo--dx"><span class="rg"><span>Interfaccia, codice, movimento,</span></span><span class="rg"><span>video e 3D: tutto il lavoro</span></span><span class="rg"><span>resta dentro un solo studio.</span></span></p>
+</section></main>
+
+
+<section class="srv" id="srv" aria-label="Servizi e lavori"><div class="srv__dentro"></div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="base.js"></script>
+<script src="mosso.js"></script>
+<script src="prelog.js"></script>
+<script src="capo.js"></script>
+<script src="hero.js"></script>
+<script src="entrata.js"></script>
+<script src="centrale/cerniera.js"></script>
+<script src="barra.js"></script>
+<script src="lenis.min.js"></script>
+<script src="centrale/servizi-tela.js"></script>
+<script src="centrale/pannelli.js"></script>
+<script src="centrale/fascia.js"></script>
+<script src="centrale/fogli.js"></script>
+<script src="centrale/servizi.js"></script>
+<script src="noi.js"></script>
+<script src="piede.js"></script>
+<script src="centrale/accesso.js"></script>
+
+<script type="module" src="hero-mac.js"></script>
+</body>
+</html>

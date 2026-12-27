@@ -1,0 +1,47 @@
+.piede { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; padding: var(--su) var(--m) 0; color: var(--bianco); font-family: Urbanist, sans-serif;
+  --w: calc(100% - 2 * var(--m)); --c1: calc(var(--m) + var(--w) / 3); --c2: calc(var(--m) + var(--w) * 2 / 3); --dentro: clamp(12px, 1vw, 20px); --su: clamp(80px, 13vh, 140px); --capo: 58px;
+  --ora: 180px; --fondo: calc(var(--ora) * .94 + 60px); pointer-events: none; }
+.srv__dentro:has(> .piede) { padding-bottom: 0; }
+.piede.aperto a { pointer-events: auto; }
+.piede .riga { position: absolute; background: var(--filo); will-change: transform; }
+.piede .riga--v { top: var(--su); bottom: 0; width: 1px; transform-origin: 50% 0%; } .piede .riga--o { height: 1px; transform-origin: 0% 50%; }
+.piede > .piede__c0, .piede > .piede__c3 { top: 0; }
+.piede__c0 { left: var(--m); } .piede__c1 { left: var(--c1); } .piede .piede__c2 { left: var(--c2); bottom: var(--fondo); } .piede__c3 { left: calc(100% - var(--m)); }
+.piede__o { left: var(--m); right: var(--m); } .piede__o--su { top: var(--su); } .piede__o--capo { top: calc(var(--su) + var(--capo)); } .piede__o--giu { bottom: var(--fondo); }
+.piede__x { position: absolute; z-index: 4; width: 11px; height: 11px; margin: -5px 0 0 -5px; color: var(--bianco); } .piede__x--su { top: var(--su); } .piede__x--giu { top: calc(100% - var(--fondo)); }
+.piede__capo { display: grid; grid-template-columns: repeat(3, 1fr); height: var(--capo); align-items: center; }
+.piede__capo > * { margin: 0; padding: 0 var(--dentro); } .piede__etichetta { display: flex; align-items: center; gap: 7px; font: 500 clamp(14px, 1vw, 17px)/1.1 Urbanist, sans-serif; letter-spacing: -.035em; }
+.piede__etichetta .croce { width: 10px; height: 10px; } .piede__nota { font: 500 14px/1 Urbanist, sans-serif; letter-spacing: -.01em; opacity: .85; }
+.piede__corpo { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); align-items: stretch; }
+.piede__frase { align-self: end; margin: 0; padding: clamp(14px, 3vh, 40px) var(--dentro) clamp(18px, 3.4vh, 40px); font: 600 calc(var(--titolo) * .62)/.92 Urbanist, sans-serif; letter-spacing: -.05em; }
+.piede__frase .rg { padding: .12em .12em .2em 0; margin: -.12em 0 -.2em; }
+.piede__voci { list-style: none; margin: 0; padding: 0; min-width: 0; }
+.piede__voce { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: clamp(10px, 1.7vh, 18px) var(--dentro); color: rgba(255, 255, 255, .86); text-decoration: none;
+  font: 500 clamp(17px, 1.4vw, 27px)/1.05 Urbanist, sans-serif; letter-spacing: -.04em; transition: color .6s var(--curva); }
+.piede__voce > .riga { left: 0; right: 0; bottom: 0; transition: background-color .6s var(--curva); }
+.piede__parola { display: grid; overflow: hidden; min-width: 0; padding: .06em .08em .16em 0; margin: -.06em 0 -.16em; }
+.piede__parola span { display: block; grid-area: 1 / 1; white-space: nowrap; transition: transform .8s var(--curva); } .piede__parola span + span { transform: translateY(125%); }
+.piede__freccia { flex: none; width: .42em; height: .42em; opacity: 0; transform: translateX(-6px); transition: opacity .6s var(--curva), transform .8s var(--curva); }
+.piede__freccia svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.piede__voce--fuori .piede__freccia svg { transform: rotate(-45deg); } .piede__voce--su .piede__freccia svg { transform: rotate(-90deg); }
+.piede__voce:hover, .piede__voce:focus-visible { color: var(--bianco); outline: none; } .piede__voce:hover > .riga, .piede__voce:focus-visible > .riga { background: rgba(255, 255, 255, .85); }
+.piede__voce:hover .piede__parola span, .piede__voce:focus-visible .piede__parola span { transform: translateY(-125%); }
+.piede__voce:hover .piede__parola span + span, .piede__voce:focus-visible .piede__parola span + span { transform: translateY(0); }
+.piede__voce:hover .piede__freccia, .piede__voce:focus-visible .piede__freccia { opacity: 1; transform: translateX(0); }
+.piede__fondo { display: grid; grid-template-columns: 1fr 2fr; height: var(--fondo); align-items: end; }
+.piede__legale { display: grid; gap: 4px; margin: 0; padding: 0 var(--dentro) clamp(18px, 3.2vh, 30px); font: 500 13px/1.3 Urbanist, sans-serif; letter-spacing: -.01em; color: rgba(255, 255, 255, .72); }
+.piede__ora { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; height: 100%; margin: 0; overflow: hidden; padding: 18px var(--dentro) clamp(8px, 1.6vh, 18px); contain: layout paint style; }
+.piede__ora small { font: 500 14px/1 Urbanist, sans-serif; letter-spacing: -.01em; opacity: .85; }
+.piede__ora b { display: block; font: 300 var(--ora)/.8 Urbanist, sans-serif; white-space: nowrap; letter-spacing: 0; opacity: .55; }
+.piede__ora .piede__cifre { display: flex; justify-content: flex-end; padding: 0 .05em; }
+.pc { position: relative; display: block; flex: none; height: .94em; font-style: normal; text-align: center; overflow: hidden; }
+@supports (overflow: clip) { .pc { overflow-x: visible; overflow-y: clip; } } .pc--n { width: var(--cifra, .6em); } .pc--p { width: var(--punti, .26em); line-height: .94; }
+.pc span { position: absolute; left: -1em; right: -1em; top: .07em; line-height: .8; will-change: transform; }
+.piede__ora .rg { padding: 0; margin: 0; }
+@media (max-width: 760px) { .piede { --fondo: 0px; min-height: 0; }
+  .piede__c1, .piede__c2, .piede__x.piede__c1, .piede__x.piede__c2, .piede__o--giu, .piede__x--giu, .piede__nota { display: none; }
+  .piede__capo, .piede__corpo { grid-template-columns: 1fr; } .piede__frase { align-self: start; padding: 30px var(--dentro) 26px; font-size: min(calc(var(--titolo) * .9), 8vw); }
+  .piede__voce { font-size: 20px; padding: 12px var(--dentro); } .piede__voce .piede__freccia { opacity: .7; transform: none; }
+  .piede__fondo { grid-template-columns: 1fr; height: auto; } .piede__ora { order: -1; align-items: flex-start; gap: 14px; padding: 30px var(--dentro) 22px; }
+  .piede__legale { padding-bottom: 22px; } }
+@media (prefers-reduced-motion: reduce) { .piede__voce, .piede__voce * { transition: none; } }

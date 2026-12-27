@@ -1,0 +1,42 @@
+:root { --titolo: clamp(30px, 3.22vw, 62px); --bianco: #121213; --m: clamp(18px, 2.1vw, 40px); --curva: cubic-bezier(.65, 0, .35, 1);
+  --bordo: #7a2226; --bordo-chiaro: #e2868a; --bordo-tenue: #f3b4b6; }
+*, *::before, *::after { box-sizing: border-box; }
+body { color: var(--bianco); font: 400 15px/1.3 Urbanist, "Segoe UI", sans-serif; letter-spacing: -.015em; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+.logo { display: block; height: 27px; aspect-ratio: 679.75 / 150.25; background: currentColor;
+  -webkit-mask: url(foto/mkdesign-web-studio.svg) center / contain no-repeat; mask: url(foto/mkdesign-web-studio.svg) center / contain no-repeat; }
+.capo__sfuma { display: none; }
+html .capo__logo .logo { aspect-ratio: 1027.67 / 137.83; -webkit-mask-image: url(foto/mkdesign.svg); mask-image: url(foto/mkdesign.svg); }
+html .capo__logo .logo { aspect-ratio: 1026.54 / 135.95; -webkit-mask-image: url(foto/mkstudio-logo.svg); mask-image: url(foto/mkstudio-logo.svg); }
+.hero { position: relative; height: 100vh; height: 100svh; pointer-events: none; }
+.hero > * { pointer-events: auto; }
+.rg { display: block; overflow: hidden; padding: .08em .1em .2em 0; margin: -.08em -.1em -.2em 0; }
+.rg > span { display: block; will-change: transform; }
+.scorre { position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 0; pointer-events: none; color: #0a0a0a;
+  font: 400 clamp(64px, 11.5vw, 300px)/.9 "After", "Arial Black", sans-serif; letter-spacing: -.035em; text-transform: uppercase; white-space: nowrap; }
+.scorre__riga { margin: 0; overflow: hidden; padding: .05em 0; }
+.scorre__nastro { display: inline-flex; align-items: center; will-change: transform; }
+.scorre__voce { display: inline-flex; align-items: center; }
+.scorre__voce svg { flex: none; width: .26em; height: .26em; margin: 0 .3em; fill: var(--bordo); overflow: visible; }
+html .h4-chi { display: none; }
+@media (max-width: 760px) { html .h4-chi { display: block; } }
+.angolo { position: absolute; bottom: calc(var(--m) + 2px); margin: 0; visibility: hidden; color: var(--bianco); font: 500 clamp(17px, 1.36vw, 26px)/.98 Urbanist, "Segoe UI", sans-serif; letter-spacing: -.03em; white-space: nowrap; }
+.angolo--sx { left: var(--m); }
+.angolo--dx { right: var(--m); text-align: right; }
+html.col-mac .angolo--dx { color: #eef1f5; }
+.angolo .rg { padding: .1em .06em .16em 0; margin: -.1em 0 -.16em; }
+@media (max-width: 760px) { .angolo { display: none; } }
+@supports ((backdrop-filter: invert(1)) or (-webkit-backdrop-filter: invert(1))) {
+  html .capo__logo .logo { background: rgb(255 255 255 / max(clamp(0, (var(--velo, 0) - .25) * 2.6, 1), var(--due, 0))); } }
+.barra { position: fixed; top: 8px; bottom: 8px; right: 0; z-index: 30; width: 14px; pointer-events: none; opacity: 0; mix-blend-mode: difference; transition: opacity .6s var(--curva); }
+html.aperto .barra[data-serve] { opacity: 1; }
+.barra__binario { position: absolute; top: 0; bottom: 0; right: 5.5px; width: 1px; background: rgb(208 208 208 / .28); }
+.barra__pollice { position: absolute; top: 0; right: 0; width: 14px; pointer-events: auto; cursor: grab; touch-action: none; will-change: transform; }
+.barra[data-presa] .barra__pollice { cursor: grabbing; }
+.barra__pollice span { position: absolute; top: 0; bottom: 0; right: 4px; width: 4px; background: #d0d0d0; transform-origin: right center; transition: transform .5s var(--curva); }
+.barra__pollice:hover span, .barra[data-presa] .barra__pollice span { transform: scaleX(1.6); }
+@media (hover: none), (pointer: coarse) { .barra { display: none; } }
+html.due .barra { mix-blend-mode: normal; } html.due .barra__pollice span { background: #fff; } html.due .barra__binario { background: rgb(255 255 255 / .35); }
+.solo-voce { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html a:focus-visible, html button:focus-visible { outline: 2px solid #0a0909; outline-offset: 2px; box-shadow: 0 0 0 6px #eef1f5; }
+html .piede__voce:focus-visible, html .menu__voce:focus-visible { outline-offset: -4px; box-shadow: inset 0 0 0 2px #eef1f5; }
