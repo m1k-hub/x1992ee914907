@@ -53,7 +53,7 @@ export const FILO_V = `attribute vec3 aDopo; attribute float aLato, aLungo; unif
     float x = max(uTesta - aLungo, 0.), grosso = 1. + (1. - uSolido) * 2.4 * smoothstep(0., .7, x) * exp(-x / 1.5); a.xy += vec2(-d.y, d.x) * aLato * uSpesso * grosso * (1. + 1.5 * exp(-max(vZ, 0.) / 9.)) / uSchermo2 * a.w; gl_Position = a; }`;      
 export const FILO_F = NOTTE + `uniform float uTesta, uForza, uNebbia, uSolido, uCalma; uniform vec3 uColore; uniform vec4 uQuieto; varying float vLungo, vZ;
   void main() { float x = uTesta - vLungo, dietro = smoothstep(-.12, .02, x), scia = max(x, 0.); vec3 col = mix(uColore, vec3(.56, .576, .608), (1. - uSolido) * smoothstep(1.5, 12., scia) * .85);
-    float f = max(mix(.40 * exp(min(x, 0.) / 42.), .14 + .46 * exp(-scia / 15.) + .5 * exp(-scia / 1.8), dietro), uSolido) * uForza * smoothstep(1.2, 4., vZ) * exp(-vZ * uNebbia) * notte(gl_FragCoord.xy);
+    float f = max(mix(.40 * exp(min(x, 0.) / 42.), .24 + .48 * exp(-scia / 34.) + .5 * exp(-scia / 1.8), dietro), uSolido) * uForza * smoothstep(1.2, 4., vZ) * exp(-vZ * uNebbia) * notte(gl_FragCoord.xy);
     vec2 s = gl_FragCoord.xy / uSchermo, q = smoothstep(uQuieto.xy - .09, uQuieto.xy + .03, s) * (1. - smoothstep(uQuieto.zw - .03, uQuieto.zw + .09, s)); f *= 1. - q.x * q.y * uCalma; if (f < .003) discard; gl_FragColor = vec4(col * f, f); }`;
 
 

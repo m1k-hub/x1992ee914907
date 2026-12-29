@@ -59,13 +59,13 @@
   
   
   
-  O.muovi = px => { const k = O.carrello || 0; colpo(meta + px * (1 + .3 * k), .1 - .058 * k); };
+  O.muovi = px => { const k = O.carrello || 0; colpo(meta + px * (1 + .75 * k), .1 - .025 * k); };      
   O.scorri = v => vaiA(v, false, .1);      
   
   
   
   
-  const SPINTA = .4, INDIETRO = .7;
+  const SPINTA = .6, INDIETRO = .8;
   let tenuto = false, giunto = 0, ultimoColpo = 0;
   function colpo(v, lerp) { const F = O.fermata ? O.fermata() : -1, ora = performance.now(), nuovo = ora - ultimoColpo > 160; ultimoColpo = ora;
     if (F > 0) { const ora0 = lenis.scroll, fine = F + (O.lungo ? O.lungo() : 0); if (v > meta && v > F && ora0 < fine) v = Math.max(meta, Math.min(v, Math.max(ora0, F) + innerHeight * SPINTA)); else if (v < meta && ora0 > F + 3) v = Math.min(meta, Math.max(v, Math.min(ora0, fine) - innerHeight * INDIETRO));

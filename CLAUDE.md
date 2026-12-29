@@ -3,6 +3,18 @@
 Chi lavora qui conosce già il progetto: non rispiegarlo da zero. Leggi anche `RIPRESA.md`, che dice a che punto siamo.
 Rispondi in italiano, senza gergo, col punto principale in cima. Il nome è **MKSTUDIO**, non «MKDESIGN».
 
+## PRIMA COSA, OGNI VOLTA: avere la versione giusta
+
+GitHub non aggiorna da solo la copia sul computer. Prima di guardare o cambiare qualsiasi cosa:
+
+1. `git remote -v` deve dire `m1k-hub/x1992ee914907`. Se la cartella aperta non è questa (oppure non è un deposito git, o è stata scaricata come zip), non lavorarci: scaricare di nuovo con `git clone https://github.com/m1k-hub/x1992ee914907.git` in una cartella nuova e aprire Claude Code lì dentro.
+2. `git status`: se ci sono modifiche fatte qui, **non buttarle**. Salvarle in un ramo (`git switch -c mie-modifiche`, `git add -A`, `git commit -m "Modifiche locali"`), poi `git switch main`.
+3. `git pull` sul ramo `main`.
+4. Controllare che la prima riga di «Versione» in `RIPRESA.md` sia la stessa che si legge su GitHub, e che esista il file indicato lì.
+5. Spegnere eventuali server rimasti accesi da una cartella vecchia (stessa porta 5494 = si vede il sito vecchio), riaccendere da qui e ricaricare con Ctrl+F5 (Mac: Cmd+Shift+R).
+
+Il sito è nella cartella `sito/`, il ramo è `main`. **mkstudio.works non serve per controllare:** online c'è una versione più vecchia.
+
 ## Accendere il sito
 
 Dalla cartella principale, uno dei due:
@@ -24,7 +36,7 @@ Dopo una modifica ricaricare con Ctrl+F5 (Mac: Cmd+Shift+R).
 
 Sito statico: HTML, CSS e JavaScript, nessuna compilazione. GSAP arriva da cdnjs, Lenis e three.js sono nel progetto.
 
-La pagina, dall'alto: caricamento → hero bianca col MacBook 3D → si entra nello schermo del portatile → frase → LAVORI → SU DI NOI → SERVIZI in 3D → GALLERIA → si esce dal portatile sul fondo pagina coi contatti. Dopo la hero è tutto scuro.
+La pagina, dall'alto: caricamento → hero bianca col MacBook 3D → si entra nello schermo del portatile → frase → LAVORI → SU DI NOI → SERVIZI in 3D → si esce dal portatile sul fondo pagina coi contatti. Dopo la hero è tutto scuro.
 
 | File in `sito/` | Cosa contiene |
 |---|---|
@@ -38,11 +50,11 @@ La pagina, dall'alto: caricamento → hero bianca col MacBook 3D → si entra ne
 | `centrale/servizi.js`, `centrale/servizi.css` | tavola dei LAVORI (testi in `DATI`), scorrimento con Lenis |
 | `centrale/frase.js`, `.css` | la frase dopo l'ingresso |
 | `centrale/viaggio.js`, `.css` | SERVIZI in 3D: strada, telecamera, ritmo, testi (`TAPPE`) |
+| `centrale/viaggio-entrata.js` | l'entrata nei Servizi: la croce gigante che si apre e la strada che ci passa dentro |
 | `centrale/viaggio-croci.js` | le croci di linee, i puntini e i gruppetti di crocette |
 | `centrale/viaggio-lista.js` | l'elenco a rullo a sinistra |
 | `centrale/viaggio-shader.js`, `viaggio-moto.js` | i programmi della scheda video (macchia, cielo, linee, distorsione) e la spinta del mouse |
 | `centrale/oggetti/` | i sei gruppi di oggetti 3D, uno per servizio; `base.js` ha materiale e forme comuni |
-| `centrale/galleria.js`, `.css` | GALLERIA |
 | `centrale/uscita.js`, `.css` | uscita dal portatile e fondo pagina |
 | `centrale/servizi-tela.js` | la copia del foglio che si vede dentro lo schermo durante l'ingresso |
 | `centrale/accesso.js` | voci del menu e tastiera |

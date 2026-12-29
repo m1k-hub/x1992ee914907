@@ -12,11 +12,11 @@
   const voce = (dove, t, posto, d) => '<a class="fondo__c fondo__voce' + (d ? " fondo__su" : "") + '" href="' + dove + '" style="grid-area:' + posto + '">' + o + parola(t) + freccia(d || DX) + "</a>", legale = (n, L) => '<div class="fondo__c fondo__legale" style="grid-column:' + n + '">' + L.map(su).join("") + "</div>";
   const e = document.createElement("footer"); e.className = "fondo"; e.id = "contatti"; e.innerHTML = '<i class="riga riga--v fondo__mezzo"></i>' +
     '<div class="fondo__c fondo__posta">' + o + X(0, 2) + '<a href="mailto:' + POSTA + '">' + parola(POSTA) + "</a></div>" +
-    [["#servizi", "Servizi"], ["#lavori", "Lavori"], ["#noi", "Su di noi"], ["#dopo", "Galleria"]].map((v, i) => voce(v[0], v[1], (3 + i) + " / 1")).join("") +
-    '<div class="fondo__c fondo__dove">' + o + "<div>" + su("Italia, lavoriamo") + su("in tutto il mondo") + "</div></div>" + voce("#top", "Torna su", "6 / 2", SU) +
+    [["#servizi", "Servizi"], ["#lavori", "Lavori"], ["#noi", "Su di noi"]].map((v, i) => voce(v[0], v[1], (3 + i) + " / 1")).join("") +
+    '<div class="fondo__c fondo__dove">' + o + "<div>" + su("Italia, lavoriamo") + su("in tutto il mondo") + "</div></div>" + voce("#top", "Torna su", "5 / 2", SU) +
     '<i class="fondo__spigoli" style="position:relative;grid-area:3 / 1 / 4 / 3;pointer-events:none">' + X(0, 1, 2) + "</i>" +
     '<a class="fondo__c fondo__cta" href="mailto:' + POSTA + '?subject=Nuovo%20progetto">' + parola("Inizia un progetto") + freccia(FUORI) + "</a>" +
-    '<i class="fondo__spigoli" style="position:relative;grid-area:8 / 1 / 9 / 3;pointer-events:none">' + o + X(0, 1, 2) + "</i>" +
+    '<i class="fondo__spigoli" style="position:relative;grid-area:7 / 1 / 8 / 3;pointer-events:none">' + o + X(0, 1, 2) + "</i>" +
     legale(1, ["&copy; 2026 MKSTUDIO <span style=\"white-space:nowrap\">di Raul Luinetti</span>", "P.IVA 03061040188"]) + legale(2, ["MacBook 3D, CC BY 4.0:", "Adreamyouvehadbefore", "Casa 3D, CC BY 4.0:", "Modern Apartment, Visthétique"]); document.body.appendChild(e);
   e.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", x => { x.preventDefault(); window.mkVai && mkVai(a.getAttribute("href")); }));
   const st = M.stato, $$ = s => e.querySelectorAll(s), posa = () => { const q = e.getBoundingClientRect(); st.lineaX = q.left; st.lineaX2 = Math.round(q.right) - 1; if (st.linea) M.disegna(); }; posa(); addEventListener("resize", posa);
