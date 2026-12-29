@@ -32,7 +32,7 @@
   const misure = f => { const b = "foto/lavori/" + f; return 'src="' + b + '.webp"' + (f.startsWith("nov19") ? "" : ' srcset="' + b + "-1280.webp 1280w, " + b + "-1920.webp 1920w, " + b + '.webp 2880w" sizes="(max-width: 900px) 122vw, 56vw"'); };
   const quattro = (p, c) => [0, 1, 2, 3].map(k => croce(p + k + (c ? " " + c : ""))).join("");
   const ROMANI = ["I", "II", "III"], cornice = ["as", "ad", "bs", "bd"].map(a => croce("sv2__a sv2__a--" + a)).join("");
-  const blocco = (s, k) => '<section class="sv sv1' + (k % 2 ? " sv--pari" : "") + '" aria-label="' + s.t + '">' + [0, 1, 2, 3].map(j => '<i class="riga riga--v sv-c' + j + '"></i>').join("") + '<i class="riga riga--o sv1__su"></i>' + quattro("sv-c", "sv1__x") +
+  const blocco = (s, k) => '<section class="sv sv1' + (k % 2 ? " sv--pari" : "") + '" aria-label="' + s.t + '">' + [1, 2].map(j => '<i class="riga riga--v sv-c' + j + '"></i>').join("") + '<i class="riga riga--o sv1__su"></i>' + quattro("sv-c", "sv1__x") +
     '<div class="sv1__griglia"><div class="sv1__capo" data-entra><span class="sv-n">' + s.n + ' / 0' + DATI.length + '</span><p class="sv-etichetta"><i class="croce">' + X + "</i><span>" + s.et + "</span></p></div>" +
     (k ? '<p class="sv1__nota sv-marca" data-entra>Lavori</p>' : "") + '<i class="riga riga--o sv1__sotto"></i><i class="riga riga--o sv1__fine"></i>' +
     '<h2 class="sv-titolo sv1__titolo"><span class="rg"><span>' + s.t + '</span></span></h2><p class="sv1__cifra" aria-hidden="true"><span class="rg"><span>' + s.n + "</span></span></p>" +
@@ -45,12 +45,9 @@
     (k === DATI.length - 1 ? '<i class="riga riga--o sv1__giu"></i>' + quattro("sv-c", "sv1__x sv1__x--giu") : "") + "</section>";
   
   
-  
-  let qs = new URLSearchParams(location.search).get("s"); try { if (qs) sessionStorage.setItem("mk-servizi", qs); else qs = sessionStorage.getItem("mk-servizi"); } catch (e) {}
-  const quale = /^[123]$/.test(qs) ? +qs : 1, VER = [window.mkPannelli, window.mkFascia, window.mkFogli][quale - 1]; window.mkQuale = quale; sez.classList.toggle("con-servizi", !!VER);
-  dentro.innerHTML = VER ? VER.html + '<!--lavori-->' : '<section class="vuota" id="servizi" aria-label="Servizi"><p class="vuota__scritta"><span class="rg"><span>Sezione da fare</span></span></p></section>';
+  dentro.innerHTML = window.mkFrase.html;
   dentro.innerHTML +=
-    '<header class="sv-testa" id="lavori"><i class="riga riga--v sv-c0"></i><i class="riga riga--v sv-c3"></i><h2 class="sv-insegna"><span class="rg"><span>Lavori</span></span></h2></header>' + DATI.map(blocco).join("");
+    '<header class="sv-testa" id="lavori"><h2 class="sv-insegna"><span class="rg"><span>Lavori</span></span></h2></header>' + DATI.map(blocco).join("");
 
   
   const lenis = new Lenis({ wrapper: sez, content: dentro, eventsTarget: document.createElement("div"), lerp: .1, autoRaf: false });
@@ -58,15 +55,27 @@
   
   
   const limite = () => Math.max(0, dentro.scrollHeight - sez.clientHeight); let meta = 0;
-  const vaiA = (v, subito) => { meta = stringi(v, 0, limite()); lenis.scrollTo(meta, subito ? { immediate: true, force: true } : { force: true }); };
+  const vaiA = (v, subito, lerp) => { meta = stringi(v, 0, limite()); lenis.scrollTo(meta, subito ? { immediate: true, force: true } : { force: true, lerp: lerp || .1 }); };
   
   
-  O.muovi = px => vaiA(meta + px);
+  
+  O.muovi = px => { const k = O.carrello || 0; colpo(meta + px * (1 + .3 * k), .1 - .058 * k); };
+  O.scorri = v => vaiA(v, false, .1);      
+  
+  
+  
+  
+  const SPINTA = .4, INDIETRO = .7;
+  let tenuto = false, giunto = 0, ultimoColpo = 0;
+  function colpo(v, lerp) { const F = O.fermata ? O.fermata() : -1, ora = performance.now(), nuovo = ora - ultimoColpo > 160; ultimoColpo = ora;
+    if (F > 0) { const ora0 = lenis.scroll, fine = F + (O.lungo ? O.lungo() : 0); if (v > meta && v > F && ora0 < fine) v = Math.max(meta, Math.min(v, Math.max(ora0, F) + innerHeight * SPINTA)); else if (v < meta && ora0 > F + 3) v = Math.min(meta, Math.max(v, Math.min(ora0, fine) - innerHeight * INDIETRO));
+      if (lenis.scroll > F + 3) { giunto = 0; tenuto = true; } if (v < F && tenuto) { if (lenis.scroll > F + 3 || O.notte || !giunto || !(nuovo ? ora - giunto > 450 : ora - giunto > 2500)) { v = F; if (lenis.scroll - F < innerHeight * 1.2) lerp = .085; } else tenuto = false; } }
+    vaiA(v, false, lerp); }
   O.vai = v => vaiA(v * innerHeight, true);
-  O.passo = n => vaiA(meta + n * innerHeight * .8);
+  O.passo = n => colpo(meta + n * innerHeight * .8, .1);
 
   
-  const vuota = dentro.querySelector("#servizi"), blocchi = $$(":scope > .sv-testa, :scope > .sv", dentro), linee = $$(".sv-testa .riga--v, .sv .riga--v", dentro), entrati = new Set();
+  const blocchi = $$(":scope > .sv-testa, :scope > .sv", dentro), linee = $$(".sv .riga--v", dentro), entrati = new Set();
   const media = $$(".sv-corsa", dentro);
   
   
@@ -92,9 +101,8 @@
   });
   
   const PARTE = .61; let arrivo = null, arrivato = false;
-  if (vivo) { const s = VER ? [] : $$(".rg > span", vuota); arrivo = gsap.timeline({ paused: true }); if (s.length) { gsap.set(s, { yPercent: 160 }); arrivo.to(s, { yPercent: 0, duration: 1.2, ease: "power3.out" }, .28); } gsap.set(linee, { scaleY: 0 }); }
+  if (vivo) { arrivo = gsap.timeline({ paused: true }); gsap.set(linee, { scaleY: 0 }); } window.mkFrase.monta(dentro.querySelector("#frase"), arrivo);
 
-  const versione = VER ? VER.monta(vuota, arrivo, O) : null;
 
   
   
@@ -103,14 +111,26 @@
   
   const scatta = window.mkScattaFoglio ? window.mkScattaFoglio(sez, dentro) : null;
   addEventListener("resize", () => { lenis.resize(); if (C.S.y > 0 && C.S.y < .999 && scatta) { O.tela = scatta(); O.nuova = true; } });
-  let chiuso = null, siMuoveva = false;
+  let chiuso = null, siMuoveva = false, sCopia = -1;
+  
+  
+  
+  const fili = ["sx", "dx"].map(l => { const e = document.createElement("i"); e.className = "srv__filo srv__filo--" + l; e.setAttribute("aria-hidden", "true"); sez.insertBefore(e, dentro); return e; }), testata = dentro.querySelector(".sv-testa");
+  let punta = 0, qF = 0, qPrima = 0, filoT = 0, filiVivi = false, ultimoFilo = "", inFondo = false, noi = null, dopo = null;
+  function traccia(ms, H) { const dt = stringi((ms - filoT) / 1000, .001, .05); filoT = ms; noi = noi || dentro.querySelector(".nd"); dopo = dopo || dentro.querySelector(".dopo");
+    const D = dopo ? dopo.getBoundingClientRect().top : 1e6, giu = D < H, A = giu ? D + H * .06 : testata.getBoundingClientRect().top, fr = noi && noi.querySelector(".nd__fine"), Z = giu || !noi ? 1e6 : noi.getBoundingClientRect().bottom, sf = giu || !fr ? 1e6 : fr.getBoundingClientRect().top + H * .015;
+    const q1 = stringi((H * .84 - A) / (H * .52), 0, 1); if (!vivo || A < -H * .5) qF = q1; else if (giu !== inFondo) qF = q1; else qF += (q1 - qF) * (1 - Math.exp(-dt * 6.5)); inFondo = giu; if (Math.abs(q1 - qF) < .0006) qF = q1; filiVivi = qF !== qPrima; qPrima = qF;
+    const q = qF * qF * (3 - 2 * qF); punta = A + q * (H * 1.4 - A); const sale = H * .2, cala = H * .09, d = Math.min(punta, Z), b0 = A + sale, c0 = Math.min(punta - cala, sf), piena = stringi((d - A) / (sale + cala), 0, 1); let b = b0, k = c0; if (b > k) b = k = stringi((b0 + c0) / 2, A, Math.max(A, d));
+    const g = d - A < 1 || d < 0 || A > H ? null : [A, b, k, d, piena].map(x => +x.toFixed(2)), t = g ? "linear-gradient(180deg, rgb(75 79 87 / 0) " + g[0] + "px, rgb(75 79 87 / " + g[4] + ") " + g[1] + "px, rgb(75 79 87 / " + g[4] + ") " + g[2] + "px, rgb(75 79 87 / 0) " + g[3] + "px)" : "none";
+    if (t !== ultimoFilo) { ultimoFilo = t; fili.forEach(e => { e.style.backgroundImage = t; }); } fili.forEach(e => { e._g = g; }); }
   
   
   (window.mkProve = window.mkProve || []).push(() => { if (!vivo || arrivato) return; arrivo.progress(.9); sez.style.opacity = 1; O.tela = scatta && scatta();
     return () => { arrivo.progress(0).pause(); sez.style.opacity = .001; O.tela = scatta && scatta(); O.nuova = true; }; });
   
-  O.ogni = function (adesso, y) { lenis.raf(adesso); const H = innerHeight;
-    if (y < .5 && meta > 0) vaiA(0, true);                
+  O.ogni = function (adesso, y) { lenis.raf(adesso); const H = innerHeight; traccia(adesso, H);
+    if (tenuto) { const F = O.fermata(), manca = lenis.scroll - F; if (manca <= 3 && !giunto) giunto = performance.now(); if (meta === F && manca > 3 && manca < H * 1.2 && !O.frena) { O.frena = true; vaiA(F, false, .085); } if (meta !== F || manca <= 3) O.frena = false; }
+    if (y < .5 && meta > 0 && !O.fine && !O.tieni) vaiA(0, true);                
     
     
     
@@ -120,21 +140,20 @@
     
     
     if (ora !== chiuso) { chiuso = ora; sez.classList.toggle("davanti", ora); sez.style.visibility = "visible"; sez.style.opacity = ora ? 1 : .001;
-      if (!ora && scatta) { O.tela = scatta(); O.nuova = true; } }      
+      if (!ora && scatta) { O.tela = scatta(); O.nuova = true; sCopia = lenis.scroll; } }      
     
     
     
     
-    else if (!ora && scatta && y > .58) { const siMuove = lenis.scroll > .5 || (vivo && (arrivo.isActive() || tempi.some(t => t && t.isActive()))); if (siMuove || siMuoveva) { O.tela = scatta(); O.nuova = true; } siMuoveva = siMuove; }
+    else if (!ora && scatta && y > .58) { const siMuove = (O.fine || O.tieni ? Math.abs(lenis.scroll - sCopia) > .5 : lenis.scroll > .5) || filiVivi || (vivo && (arrivo.isActive() || tempi.some(t => t && t.isActive()))); if (siMuove || siMuoveva) { O.tela = scatta(); O.nuova = true; sCopia = lenis.scroll; } siMuoveva = siMuove; }
     if (y <= 0) return;
-    if (versione) versione.ogni(adesso, y, H);
     if (!arrivato && y >= PARTE) { arrivato = true; siMuoveva = true; if (vivo) arrivo.play(); }
     if (ora) O.libero = true;      
     
     
     if (ora) blocchi.forEach((sv, i) => { if (entrati.has(sv)) return; if (sv.getBoundingClientRect().top < H * .85) { entrati.add(sv); tempi[i] && tempi[i].play(); } });
     
-    if (vivo) linee.forEach(l => { const t = l.getBoundingClientRect().top, h = l.offsetHeight; l.style.transform = "scaleY(" + stringi((H * 1.35 - t) / h, 0, 1).toFixed(4) + ")"; });
+    if (vivo) linee.forEach(l => { const t = l.getBoundingClientRect().top, h = l.offsetHeight; l.style.transform = "scaleY(" + stringi((punta - t) / h, 0, 1).toFixed(4) + ")"; });
     
     media.forEach(m => { const r = m.parentNode.getBoundingClientRect(); if (r.bottom > -40 && r.top < H + 40) m.style.translate = "0 " + ((stringi((H - r.top) / (H + r.height), 0, 1) * 2 - 1) * 8.5).toFixed(2) + "%"; });
   };

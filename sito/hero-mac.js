@@ -47,15 +47,17 @@
   
   
   
+  
   let video = null, filmTrama = null; const COPERTINA = "video/schermo-hero-fermo.webp";
   function schermoVideo(usa) { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     video = document.createElement("video"); video.muted = true; video.loop = true; video.playsInline = true; video.setAttribute("playsinline", ""); video.preload = "auto";
     const t = new THREE.VideoTexture(video); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); filmTrama = t;      
     video.addEventListener("playing", () => { schermi.video = t; if (attesa) { video.pause(); video.currentTime = window.mkFilmDa || 0; } if (V.schermo === "video") usa(t); }, { once: true });
-    video.src = "video/schermo-hero" + (Math.min(innerWidth, innerHeight) < 600 ? "-tel" : "") + (video.canPlayType('video/mp4; codecs="av01.0.08M.08"') ? "-av1.mp4" : "-h264.mp4"); video.play().catch(() => { if (!schermi.video) immagini.load(COPERTINA, f => { f.flipY = false; f.colorSpace = THREE.SRGBColorSpace; f.anisotropy = renderer.capabilities.getMaxAnisotropy(); if (!schermi.video && V.schermo === "video") usa(f); }); }); }
+    video.src = "video/schermo-hero" + (Math.min(innerWidth, innerHeight) < 600 ? "-tel" : innerWidth * Math.min(devicePixelRatio || 1, 2) > 1700 ? "-2560" : "") + (video.canPlayType('video/mp4; codecs="av01.0.08M.08"') ? "-av1.mp4" : "-h264.mp4"); video.play().catch(() => { if (!schermi.video) immagini.load(COPERTINA, f => { f.flipY = false; f.colorSpace = THREE.SRGBColorSpace; f.anisotropy = renderer.capabilities.getMaxAnisotropy(); if (!schermi.video && V.schermo === "video") usa(f); }); }); }
   
   let attesa = window.mkFilmDa > 0;      
-  function tieni() { if (!video || attesa) return; const via = M.stato.avanti > .999; if (via && !video.paused) video.pause(); else if (!via && video.paused && schermi.video) video.play().catch(() => {}); }
+  let prestato = false;      
+  function tieni() { if (!video || attesa || prestato) return; const via = M.stato.avanti > .999; if (via && !video.paused) video.pause(); else if (!via && video.paused && schermi.video) video.play().catch(() => {}); }
   function schermo(nome) { if (!vetro) return;
     
     if (nome.startsWith("mat:")) { const usa = t => { vetro.map = null; vetro.color.set(0x000000); vetro.emissive.set(0xffffff); vetro.emissiveMap = t; vetro.needsUpdate = true; };
@@ -162,16 +164,18 @@
   (function giro(t) { requestAnimationFrame(giro); tieni(); if (US.guida || !pronto || document.hidden || t - prima < 31 || M.stato.avanti) return; prima = t; posa(t, 0); if (!M.stato.avanti) M.disegna(); })(0);
   
   
+  let L = 1;      
   function posa(t, y) { const N2 = window.mkEntrata, m = y && N2 ? N2.fra(0, .4, y) : 0, fuga = y && N2 ? N2.fra(.24, .56, y) : 0, z = y && N2 ? N2.fra(.5, .975, y) : 0;      
     const W = innerWidth, H = innerHeight, w = Math.round(W * dpr()), h = Math.round(H * dpr());
     if (renderer.domElement.width !== w || renderer.domElement.height !== h) { renderer.setPixelRatio(dpr()); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); }
     const s = t / 1000 * V.vel, d = 3.4;
-    camera.position.set(Math.sin(V.az) * Math.cos(V.el) * d, Math.sin(V.el) * d, Math.cos(V.az) * Math.cos(V.el) * d); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+    const az = V.az * L; camera.position.set(Math.sin(az) * Math.cos(V.el) * d, Math.sin(V.el) * d, Math.cos(az) * Math.cos(V.el) * d); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
     
     const inPiedi = Math.min(1, Math.max(0, (1.1 - W / H) / .5));      
     
-    const vx = V.x - TEL.x * inPiedi, vy = V.y - TEL.y * inPiedi, vz = V.z - TEL.z * inPiedi;
-    gruppo.scale.setScalar(V.scala * (1 - .2 * inPiedi));
+    const alza = L < 0 ? inPiedi : 0, vx = (V.x - TEL.x * inPiedi) * L, vy = V.y - TEL.y * inPiedi - .17 * alza,      
+      vz = V.z - TEL.z * inPiedi;
+    gruppo.scale.setScalar(V.scala * (1 - .2 * inPiedi) * (1 - .16 * alza));
     const dx = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), dy = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1), quanto = 2 * d * Math.tan(THREE.MathUtils.degToRad(FOV[0] / 2));
     
     const dz = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 2), giusto = 1 - Math.min(vz, ZV) * quanto / d;
@@ -215,10 +219,10 @@
     if (M.stato.dentro === "mac") Object.assign(M.stato.mD, { forza: V.acceso ? V.forza : 0, strisce: V.strisce, echi: V.echi, zona: V.zona, morbido: V.morbido, grana: V.acceso ? V.grana : 0 });
     
     
-    if (M.stato.fuori === "mac") { Object.assign(M.stato.mF, { forza: V.forza * (1 - (y && N2 ? N2.fra(0, .3, y) : 0)) * (1 - US.u), strisce: V.strisce, echi: V.echi, zona: V.zona, morbido: V.morbido, grana: V.grana * (1 - US.u) }); M.stato.lato = V.lato; }
+    if (M.stato.fuori === "mac") { Object.assign(M.stato.mF, { forza: V.forza * (1 - (y && N2 ? N2.fra(0, .3, y) : 0)) * (1 - US.u), strisce: V.strisce, echi: V.echi, zona: V.zona, morbido: V.morbido, grana: V.grana * (1 - US.u) }); M.stato.lato = V.lato * L; }
   }
 
-  Object.assign(window.mkMac, { V, pronto: () => pronto && F.pronta, entra, passo: posa, film: () => video,
+  Object.assign(window.mkMac, { V, lato: n => { L = n; }, presta: si => { prestato = si; }, pronto: () => pronto && F.pronta, entra, passo: posa, film: () => video,
     uscita: (u, g = u) => { US.u = u; US.g = g; US.guida = true; E.partita = true; E.sotto = E.giro = 0; }, guidaVia: () => { US.u = US.g = 0; US.guida = false; attesa = false; }, avvia: () => { attesa = false; return video ? video.play() : Promise.reject(); }, schermo: n => { V.schermo = n; schermo(n); } });
   
   

@@ -1,0 +1,5 @@
+.fr { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 100vh; min-height: 100svh; padding: 0 var(--m); color: var(--bianco); }
+.fr__corpo { position: relative; }
+.fr__frase { position: relative; margin: 0; font: 400 clamp(24px, 2.75vw, 62px)/1.16 Urbanist, "Segoe UI", sans-serif; letter-spacing: -.04em; } .fr__frase b { font-weight: 700; }
+.fr__r { display: block; } .fr__p { display: inline-block; white-space: nowrap; } .fr__l { display: inline-block; }
+@media (max-width: 900px) { .fr__frase { font-size: 7vw; text-wrap: balance; } .fr__r + .fr__r { margin-top: .5em; } }

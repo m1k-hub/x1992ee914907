@@ -19,6 +19,7 @@
     uniform vec2 uMisF, uCenF, uMetaF; uniform float uIngrF, uTondoF, uForzaF, uStrisceF, uEchiF, uMorbidoF, uGranaF;      
     uniform vec2 uMisD, uCenD, uMetaD; uniform float uIngrD, uTondoD, uForzaD, uStrisceD, uEchiD, uMorbidoD, uGranaD;      
     uniform vec2 uRiquadro; uniform float uQuanto, uBianco, uLato, uTempo, uVivoF, uVivoD, uSposta, uLontano;
+    uniform vec4 uLinee; uniform float uFilo;      
     uniform float uVedi, uSale;
     
     
@@ -98,6 +99,7 @@
       vec3 sotto = vec3(1.); float riga = (dietro.y - (.5 * uTela.y - uNastri.x) - (1. - uVedi) * uNastri.x * .45) / uNastri.x;      
       if (uNastri.w > 0. && uCade > 0.) { vec4 a = cade(uN0, uI0, dietro, uNastri.y, uPeriodi.x, 0.), b = cade(uN1, uI1, dietro, uNastri.z, uPeriodi.y, 1.); if (b.a > a.a) a = b; sotto = sotto * (1. - a.a * uVedi) + a.rgb * uVedi; }
       else if (uNastri.w > 0. && riga >= 0. && riga < 2.) { vec4 a = riga < 1. ? lettera(uN0, uI0, (dietro.x - uNastri.y) / uPeriodi.x, riga, 0., dietro.x, uPeriodi.x) : lettera(uN1, uI1, (dietro.x - uNastri.z) / uPeriodi.y, riga - 1., 1., dietro.x, uPeriodi.y); sotto = sotto * (1. - a.a * uVedi) + a.rgb * uVedi; }
+      if ((punto.x >= uLinee.x && punto.x < uLinee.x + uFilo && punto.y < uLinee.y * uTela.y) || (punto.x >= uLinee.z && punto.x < uLinee.z + uFilo && punto.y < uLinee.w * uTela.y)) sotto = vec3(.561, .576, .608);      
       if (uNastri.w > 0.) c = vec4(c.rgb + sotto * (1. - c.a), 1.);      
       gl_FragColor = mix(c, vec4(1.), uBianco);
     }`;
@@ -148,7 +150,7 @@
   
   
   
-  const stato = { vedi: 1, sale: 1, entraDa: 0, fuori: null, dentro: null, quanto: 0, bianco: 1, lato: 1, rx: .297, ry: .064, sposta: 0, avanti: 0, lontano: 0, cade: 0,
+  const stato = { lineaX: 0, linea: 0, lineaX2: 0, linea2: 0, vedi: 1, sale: 1, entraDa: 0, fuori: null, dentro: null, quanto: 0, bianco: 1, lato: 1, rx: .297, ry: .064, sposta: 0, avanti: 0, lontano: 0, cade: 0,
     mF: { forza: .4, strisce: 0, echi: 1, zona: 1.28, morbido: .2, grana: .12, vivo: 0 }, mD: { forza: .09, strisce: 1, echi: .97, zona: 1.1, morbido: .3, grana: .036, vivo: 1 } };
 
   function strato(s, f, m) { gl.uniform2f(u("uMis" + s), f.largo, f.alto); gl.uniform2f(u("uCen" + s), f.cx, f.cy); gl.uniform2f(u("uMeta" + s), f.zx * m.zona, f.zy * m.zona);
@@ -171,6 +173,7 @@
     const te = mappe && stato.entraDa ? performance.now() / 1000 - stato.entraDa : 100; gl.uniform1f(u("uEntra"), te > 3 ? 100 : te);      
     const cammino = (performance.now() - nascita) / 1000 * NA.passo;      
     gl.uniform4f(u("uNastri"), NA.alta * dpr, -(cammino % NA.periodi[0]) * dpr, (cammino % NA.periodi[1]) * dpr, NA.pronti ? 1 : 0); gl.uniform2f(u("uPeriodi"), NA.periodi[0] * dpr, NA.periodi[1] * dpr);
+    gl.uniform4f(u("uLinee"), Math.round(stato.lineaX * dpr), stato.linea, Math.round(stato.lineaX2 * dpr), stato.linea2); gl.uniform1f(u("uFilo"), Math.max(1, Math.round(dpr)));
     gl.uniform2f(u("uTela"), w, h); strato("F", F, stato.mF); strato("D", D, stato.mD);
     gl.uniform2f(u("uRiquadro"), stato.rx, stato.ry); gl.uniform1f(u("uQuanto"), FOTO[stato.dentro] ? stato.quanto : 0); gl.uniform1f(u("uBianco"), stato.bianco); gl.uniform1f(u("uLato"), stato.lato); gl.uniform1f(u("uTempo"), (performance.now() - nascita) / 1000); gl.uniform1f(u("uSposta"), stato.sposta * Math.max(0, 1 - stato.avanti * 5)); gl.uniform1f(u("uCade"), mappe ? stato.cade : 0); gl.uniform1f(u("uLontano"), stato.lontano); gl.uniform1f(u("uVedi"), stato.vedi); gl.uniform1f(u("uSale"), stato.sale);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

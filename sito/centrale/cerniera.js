@@ -55,14 +55,20 @@
     
     
     
-    programmi.push(programma(`in vec2 v; out vec4 esce; uniform sampler2D tRumore; uniform vec3 uC1, uC2; uniform float uOra, uForma, uScorri;
+    
+    
+    
+    
+    programmi.push(programma(`in vec2 v; out vec4 esce; uniform sampler2D tRumore; uniform vec3 uC1, uC2; uniform float uOra, uForma, uScorri; uniform vec2 uColonna;
       float caso(vec2 q) { vec3 a = fract(vec3(q.xyx) * .1031); a += dot(a, a.yzx + 33.33); return fract((a.x + a.y) * a.z); }
-      void main() { vec2 p = vec2(v.x * uForma, v.y - uScorri); float t = uOra * .05;
+      void main() { vec2 p = vec2(v.x * uForma, v.y - uScorri); float t = uOra * .025;
         vec2 a = vec2(texture(tRumore, mat2(.94, .34, -.34, .94) * p * .15 + vec2(t * .5, -t * .3)).r, texture(tRumore, mat2(.8, -.6, .6, .8) * p * .13 + vec2(-t * .35, t * .45) + .37).r) - .5;
         vec2 q = p + a * 1.15; float m = texture(tRumore, mat2(.6, .8, -.8, .6) * q * .2 + vec2(-t * .6, t * .2)).r;
         float onda = .5 + .5 * sin(q.x * 2.5 + q.y * 3.3 + m * 3.2 + t * 7.);
         vec3 col = mix(uC1, uC2, smoothstep(.12, 1., onda) * (.4 + .6 * m));
-        col += (caso(gl_FragCoord.xy + fract(uOra) * 61.) - .5) * .018;
+        col *= mix(.28, .50, smoothstep(.07, .30, col.g));
+        if (v.x > uColonna.x && v.x < uColonna.y) col = mix(vec3(.068, .070, .074), col, .42) + .012;
+        col += (caso(gl_FragCoord.xy + fract(uOra) * 61.) - .5) * .012;
         esce = vec4(col, 1.); }`).then(p => { SFONDO = p; }));
 
     
@@ -137,17 +143,28 @@
   
   const chiudi = d => { if (O.libero) return false; const corre = centra.anima && centra.anima.a === 1; if (d > 0 && S.y < 1 && (corre || (S.t2 >= 1 && S.y > .9))) { if (!corre) vai(1, .22, adesso); return true; } return false; };
   const fuori = (d, px) => !!O.muovi && (chiudi(d) || (((d > 0 && S.t2 >= 1 && (S.y >= 1 || (O.libero && S.y > .9))) || O.meta > .5) && (O.muovi(px), true)));
-  addEventListener("wheel", e => { if (!libero()) return; e.preventDefault(); const px = e.deltaY * (e.deltaMode === 1 ? 33 : 1), d = px * PASSO; if (fuori(d, px)) return; ferma(); S.t2 = Math.min(1, Math.max(0, S.t2 + d)); }, { passive: false });
+  
+  
+  
+  O.fine = false; O.tieni = false; Object.defineProperty(O, "coda", { get: () => dentroMac() ? 1 : 0 }); let fondoDa = 1e9, ultimaTirata = -9;
+  const inFondo = () => !!O.muovi && dentroMac() && O.max > 0 && O.meta >= O.max - 1 && O.p * innerHeight >= O.max - 3;
+  function passa(si) { O.fine = si; eroe = false; fondoDa = 1e9; S0.vedi = si ? 0 : 1; window.mkMac.lato(si ? -1 : 1); R.classList.toggle("in-fondo", si); }
+  function tira(d, px) { const nuova = adesso - ultimaTirata > .18; ultimaTirata = adesso;
+    if (O.fine) { if (d < 0 && S.t2 >= 1 && S.y > .9) { if (S.y >= 1) { passa(false); O.muovi(px); } return; } ferma(); S.t2 = stringi(S.t2 - d); return; }
+    if (d > 0 && S.y >= 1 && S.t2 >= 1 && inFondo()) { if (adesso - fondoDa > (nuova ? .1 : .9)) { passa(true); ferma(); S.t2 = stringi(1 - d); } return; }
+    if (fuori(d, px)) return; ferma(); S.t2 = stringi(S.t2 + d); }
+  addEventListener("wheel", e => { if (!libero()) return; e.preventDefault(); const px = e.deltaY * (e.deltaMode === 1 ? 33 : 1); tira(px * PASSO, px); }, { passive: false });
   addEventListener("keydown", e => { if (!libero()) return; const su = ["ArrowUp", "PageUp"].includes(e.key), giu = ["ArrowDown", "PageDown", " "].includes(e.key); if (!su && !giu) return; e.preventDefault();
+    if (O.fine) { vai(su ? 1 : 0, 1.7, adesso); return; } if (giu && S.y >= 1 && inFondo()) { passa(true); vai(0, 1.7, adesso); return; }
     if (O.passo && ((giu && S.y >= 1 && O.meta < O.max - .5) || (su && O.meta > .5))) { O.passo(giu ? 1 : -1); return; }
     vai((centra.anima ? centra.anima.a : Math.round(S.y)) + (giu ? 1 : -1), 1.7, adesso); });
 
   
   let dito = null; const stringi = x => Math.min(1, Math.max(0, x));
   addEventListener("touchstart", e => { dito = libero() ? e.touches[0].clientY : null; }, { passive: true });
-  addEventListener("touchmove", e => { if (dito === null || !libero()) return; e.preventDefault(); const y = e.touches[0].clientY, d = (dito - y) / innerHeight * 1.1; dito = y; if (fuori(d, d / 1.1 * innerHeight)) return; ferma(); S.t2 = stringi(S.t2 + d); }, { passive: false });
+  addEventListener("touchmove", e => { if (dito === null || !libero()) return; e.preventDefault(); const y = e.touches[0].clientY, d = (dito - y) / innerHeight * 1.1; dito = y; tira(d, d / 1.1 * innerHeight); }, { passive: false });
 
-  const scritte = document.querySelectorAll(".angolo, .h4-chi"), svanisci = y => { if (dentroMac()) { N2.scritte(y); scritte.forEach(e => { e.style.opacity = y > .4 ? 0 : 1; }); } else scritte.forEach(e => { e.style.opacity = Math.max(0, 1 - y * 5); }); };
+  const scritte = document.querySelectorAll(".angolo, .h4-chi"), svanisci = y => { if (O.fine) scritte.forEach(e => { e.style.opacity = 0; }); else if (dentroMac()) { N2.scritte(y); scritte.forEach(e => { e.style.opacity = y > .4 ? 0 : 1; }); } else scritte.forEach(e => { e.style.opacity = Math.max(0, 1 - y * 5); }); };
   
   
   
@@ -165,6 +182,8 @@
     
     
     
+    if (O.fine && S.y >= 1 && S.t2 >= 1 && !centra.anima) passa(false);      
+    fondoDa = !O.fine && S.y >= 1 && inFondo() ? Math.min(fondoDa, ora) : 1e9;
     const y = Math.min(1, Math.max(0, S.y)); S0.avanti = y > .0004 ? y : 0;
     
     
@@ -182,10 +201,11 @@
     
     
     
-    if (y >= .999) { const scena = O.scena, subito = scena && scena.guarda(ms); if (!subito && ms - ultimoFondo < 15) return; ultimoFondo = ms;
+    if (y >= .999) { if (O.coperto) return;      
+      const scena = O.scena, subito = scena && scena.guarda(ms); if (!subito && ms - ultimoFondo < 15) return; ultimoFondo = ms;
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, Hh); gl.useProgram(SFONDO.pr);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, rumore); gl.uniform1i(SFONDO.u("tRumore"), 0); const [c1, c2] = scena ? scena.tinta : [C1, C2];
-      gl.uniform3fv(SFONDO.u("uC1"), c1); gl.uniform3fv(SFONDO.u("uC2"), c2); gl.uniform1f(SFONDO.u("uOra"), ora); gl.uniform1f(SFONDO.u("uForma"), W / Hh); gl.uniform1f(SFONDO.u("uScorri"), (O.p || 0) * .22);
+      gl.uniform3fv(SFONDO.u("uC1"), c1); gl.uniform3fv(SFONDO.u("uC2"), c2); gl.uniform1f(SFONDO.u("uOra"), ora); { const m = innerWidth > 900 ? .16 : Math.min(40, Math.max(18, innerWidth * .021)) / innerWidth; gl.uniform2f(SFONDO.u("uColonna"), m, 1 - m); } gl.uniform1f(SFONDO.u("uForma"), W / Hh); gl.uniform1f(SFONDO.u("uScorri"), (O.p || 0) * .22);
       gl.drawArrays(gl.TRIANGLES, 0, 3); if (scena && scena.vede) scena.disegna(ora, W, Hh); return; }      
     
     if (y === ultimoY && !O.nuova && ms - ultimoDisegno < 31) return; ultimoY = y; ultimoDisegno = ms;
@@ -196,7 +216,7 @@
     if (!nelMac || y > .58) {      
     gl.bindFramebuffer(gl.FRAMEBUFFER, bers[1].f); gl.viewport(0, 0, W, Hh); gl.useProgram(SFONDO.pr);      
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, rumore); gl.uniform1i(SFONDO.u("tRumore"), 0);
-    gl.uniform3fv(SFONDO.u("uC1"), C1); gl.uniform3fv(SFONDO.u("uC2"), C2); gl.uniform1f(SFONDO.u("uOra"), ora); gl.uniform1f(SFONDO.u("uForma"), W / Hh); gl.uniform1f(SFONDO.u("uScorri"), (O.p || 0) * .22);
+    gl.uniform3fv(SFONDO.u("uC1"), C1); gl.uniform3fv(SFONDO.u("uC2"), C2); gl.uniform1f(SFONDO.u("uOra"), ora); { const m = innerWidth > 900 ? .16 : Math.min(40, Math.max(18, innerWidth * .021)) / innerWidth; gl.uniform2f(SFONDO.u("uColonna"), m, 1 - m); } gl.uniform1f(SFONDO.u("uForma"), W / Hh); gl.uniform1f(SFONDO.u("uScorri"), (O.p || 0) * .22);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (O.tela && O.tela.width) { gl.useProgram(COPIA.pr); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tFoglio);
       if (O.nuova) { O.nuova = false; gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, O.tela); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); }
@@ -221,5 +241,7 @@
   requestAnimationFrame(fotogramma);
   
   window.mkCerniera = { S, NUM, attrezzi: { gl, programma, base: [C1, C2], trame: () => ({ disturbo, rumore }) }, metti(y) { centra.anima = null; S.y = S.t1 = S.t2 = centra.ultimo = y; centra.serve = false; },
-    pronta, oltre: O, porta(y) { if (!libero()) return; ferma(); S.t2 = Math.min(1, Math.max(0, y)); if (O.vai) O.vai(y - 1); }, tieni(si) { tenuta = si; if (!si) { centra.serve = true; centra.quando = adesso; } } };
+    pronta, oltre: O, esci() { if (!libero() || O.fine || !dentroMac()) return; passa(true); ferma(); S.t2 = 0; }, rientra() { if (O.fine) { ferma(); S.t2 = 1; } },
+    porta(y) { if (!libero()) return; const f = 1 + (O.schermi || 0); if (O.fine || (y > f && S.y >= 1 && dentroMac())) { if (!O.fine) passa(true); ferma(); S.t2 = stringi(1 - (y - f)); O.vai(Math.min(y - 1, f)); return; }      
+      ferma(); S.t2 = Math.min(1, Math.max(0, y)); if (O.vai) O.vai(y - 1); }, tieni(si) { tenuta = si; if (!si) { centra.serve = true; centra.quando = adesso; } } };
 })();

@@ -53,7 +53,7 @@
   
   let torna = false;
   $$('.piede__voce[href^="#"]', piede).forEach(a => a.addEventListener("click", e => { e.preventDefault(); if (!O.muovi) return;
-    const dove = a.getAttribute("href") === "#top" ? null : $(a.getAttribute("href") === "#srv" ? ".sv-testa" : a.getAttribute("href"), dentro); const H = innerHeight;
+    const dove = a.getAttribute("href") === "#top" ? null : $(a.getAttribute("href") === "#srv" ? ".sv-testa" : a.getAttribute("href"), dentro) || $("#frase", dentro); const H = innerHeight;
     const meta = dove ? dove.getBoundingClientRect().top - sez.getBoundingClientRect().top + O.p * H : 0; torna = !dove; O.muovi(meta - O.meta); }));
 
   
