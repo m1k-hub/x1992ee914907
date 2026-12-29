@@ -18,13 +18,13 @@ export async function creaBase({ R3, comuni }) {
   
   const punto = v => { const t = new T.DataTexture(new Uint8Array(v), 1, 1); t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; return t; }, PIENO = punto([255, 255, 255, 255]);
   
-  const FINE = `float f = gl_FragColor.a * uVede * smoothstep(.5, 2.4, vViewPosition.z) * notte(gl_FragCoord.xy); if (f < .003) discard; gl_FragColor = vec4(sRGBTransferOETF(vec4(min(gl_FragColor.rgb, 1.), 1.)).rgb * f, f);`;
+  const FINE = `float f = gl_FragColor.a * uVede * smoothstep(.5, 2.4, vViewPosition.z) * notte(gl_FragCoord.xy); if (f < .003) discard; gl_FragColor = vec4(sRGBTransferOETF(vec4(min(gl_FragColor.rgb, 1.), 1.)).rgb * f * (1. - uVelo * .95 * (1. - smoothstep(.085, .15, gl_FragCoord.x / uSchermo.x))), f);`;      
   const mat = (vede, { colore = COL.bianco, mappa = null, acceso = null, sopra = false } = {}) => {
     const m = new T.MeshLambertMaterial({ color: acceso ? 0 : colore, map: mappa || PIENO, emissive: acceso ? 0xffffff : 0, emissiveMap: acceso || PIENO });
     m.transparent = true; m.blending = T.CustomBlending; m.blendEquation = T.AddEquation; m.blendSrc = T.OneFactor; m.blendDst = T.OneMinusSrcAlphaFactor; m.depthTest = true; m.depthWrite = !sopra; m.shadowSide = T.BackSide; if (sopra) { m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -2; }
-    m.onBeforeCompile = s => { Object.assign(s.uniforms, { uSchermo: comuni.uSchermo, uSu: comuni.uSu, uGiu: comuni.uGiu, uPieno: comuni.uPieno, uOra: comuni.uOra, uVede: vede, uFilm: { value: acceso && acceso.isVideoTexture ? 1 : 0 } });
+    m.onBeforeCompile = s => { Object.assign(s.uniforms, { uSchermo: comuni.uSchermo, uSu: comuni.uSu, uGiu: comuni.uGiu, uPieno: comuni.uPieno, uOra: comuni.uOra, uVede: vede, uVelo: comuni.uVelo, uFilm: { value: acceso && acceso.isVideoTexture ? 1 : 0 } });
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vGesso;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvGesso = position;");
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\n" + NOTTE + "varying vec3 vGesso; uniform float uVede, uFilm;").replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb *= 1. + sn(vGesso * 46.) * .022 + sn(vGesso * 7.) * .018;")
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\n" + NOTTE + "varying vec3 vGesso; uniform float uVede, uFilm, uVelo;").replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb *= 1. + sn(vGesso * 46.) * .022 + sn(vGesso * 7.) * .018;")
         .replace("#include <emissivemap_fragment>", "vec4 brilla = texture2D(emissiveMap, vEmissiveMapUv); if (uFilm > .5) brilla = sRGBTransferEOTF(brilla); totalEmissiveRadiance *= brilla.rgb;").replace("#include <tonemapping_fragment>", "").replace("#include <colorspace_fragment>", FINE); }; m.customProgramCacheKey = () => "mk-gesso"; return m; };
 
   

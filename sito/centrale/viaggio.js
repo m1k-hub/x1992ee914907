@@ -34,11 +34,11 @@ if (C && C.oltre && C.oltre.ogni && dentro) (function () {
   const O = C.oltre, vivo = !!window.gsap && !(mk && mk.fermo), stringi = (x, a, b) => Math.min(b, Math.max(a, x)), liscio = (a, b, x) => { x = stringi((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, mischia = (a, b, k) => a + (b - a) * k;
   
   const TAPPE = [
-    { t: "UI e UX", p: "Prima capiamo chi arriva sul tuo sito e cosa cerca. Poi disegniamo ogni schermata, una per una.", lato: -1 },
+    { t: "UI e UX", p: "Prima capiamo chi arriva sul tuo sito e cosa cerca. Poi disegniamo ogni schermata, una per una.", lato: 1 },
     { t: "Sviluppo", p: "Il disegno diventa un sito vero: veloce, leggero e pronto per Google.", lato: -1 },
-    { t: "WebGL e 3D", p: "Oggetti e scene che si muovono dentro la pagina e rispondono a chi la guarda.", lato: -1 },
+    { t: "WebGL e 3D", p: "Oggetti e scene che si muovono dentro la pagina e rispondono a chi la guarda.", lato: 1 },
     { t: "E-commerce", p: "Negozi online in cui è facile trovare, scegliere e pagare, anche dal telefono.", lato: -1 },
-    { t: "Branding", p: "Logo, colori e caratteri: tutto quello che ti fa riconoscere, prima ancora del sito.", lato: -1 },
+    { t: "Branding", p: "Logo, colori e caratteri: tutto quello che ti fa riconoscere, prima ancora del sito.", lato: 1 },
     { t: "Video", p: "Film, animazioni e loghi in movimento, montati per il tuo sito e per i social.", lato: -1 } ], NT = TAPPE.length;
   
   const RITMO = [[0, 0], [.15, .02], [1, .25], [1.75, .54], [2.4, .9], [2.95, 1.1]]; { let q = 2.95; for (let k = 2; k <= NT; k++) { RITMO.push([q += 1.4, k - .1]); RITMO.push([q += .55, k + .1]); } RITMO.push([q += 1.9, NT + 1]); RITMO.push([q += .3, NT + 1]); }
@@ -54,7 +54,7 @@ if (C && C.oltre && C.oltre.ogni && dentro) (function () {
   
   const acceso = tela.getContext("webgl2", { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: "high-performance" });
   const riga = t => '<span class="rg"><span>' + t + "</span></span>";
-  testi.innerHTML = '<h2 class="vg-insegna">' + riga("Servizi") + '</h2>' + TAPPE.map((s, k) => '<div class="vg-tappa"><span class="vg-tappa__n">' + riga("0" + (k + 1)) + '</span><h3 class="vg-tappa__t">' + riga(s.t) + '</h3><p class="vg-tappa__p">' + s.p + "</p></div>").join("");
+  testi.innerHTML = '<h2 class="vg-insegna">' + riga("Servizi") + '</h2>' + TAPPE.map((s, k) => '<div class="vg-tappa' + (s.lato < 0 ? " vg-tappa--dx" : "") + '"><span class="vg-tappa__n">' + riga("0" + (k + 1)) + '</span><h3 class="vg-tappa__t">' + riga(s.t) + '</h3><p class="vg-tappa__p">' + s.p + "</p></div>").join("");
   const lista = creaLista(TAPPE.map(s => s.t)); testi.appendChild(lista.el); document.getElementById("srv").after(tela, testi);
   
   const scritte = [testi.querySelector(".vg-insegna"), ...testi.querySelectorAll(".vg-tappa")].map(el => ({ el, righe: el.querySelectorAll(".rg > span"), p: el.querySelector(".vg-tappa__p"), c: false }));
@@ -66,10 +66,12 @@ if (C && C.oltre && C.oltre.ogni && dentro) (function () {
   let seme = 7; const caso = () => { seme = seme + 0x6D2B79F5 | 0; let t = Math.imul(seme ^ seme >>> 15, 1 | seme); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }, gauss = () => (caso() + caso() + caso() + caso() - 2) * .87;
   const telefono = Math.min(innerWidth, innerHeight) < 600;
   
-  const INIZIO = 56, LEG = 56, CODA = 46, TUTTA = INIZIO + LEG * (NT - 1) + CODA, SVOLTA = .6, N = 2200, pianta = []; { let x = 0, z = 0; for (let s = 0; s <= TUTTA; s++) { if (s % 2 === 0) pianta.push([x, z, s]); const h = SVOLTA * (s < INIZIO ? 1 : Math.cos(Math.PI * (s - INIZIO) / LEG)); x -= Math.sin(h); z -= Math.cos(h); } }
-  const via = new T.CatmullRomCurve3(pianta.map(([x, z, s]) => new T.Vector3(x, Math.sin((s - INIZIO) / 78 * Math.PI) * 4 * liscio(INIZIO, INIZIO + 60, s), z))); via.arcLengthDivisions = 1400; const punti = via.getSpacedPoints(N), LUNGA = via.getLength();
+  
+  
+  const INIZIO = 156, LEG = 58, CODA = 210, LARGA = 21, N = 2200, FINE = INIZIO + LEG * (NT - 1), diLato = z => { const x = stringi(z, INIZIO, FINE) - INIZIO; return -LARGA / 2 * (1 - Math.cos(x / LEG * Math.PI)); };
+  const via = new T.CatmullRomCurve3(Array.from({ length: 321 }, (_, i) => { const z = (FINE + CODA) * i / 320; return new T.Vector3(diLato(z), 0, -z); })); via.arcLengthDivisions = 1400; const punti = via.getSpacedPoints(N), LUNGA = via.getLength(), PASSO = (LUNGA - INIZIO - CODA) / (NT - 1);
   const sulla = (u, v) => { const f = stringi(u, 0, 1) * N, i = Math.min(N - 1, Math.floor(f)); return v.lerpVectors(punti[i], punti[i + 1], f - i); };
-  const TAPPA = k => (INIZIO + LEG * (k - 1)) / LUNGA, uDi = v => stringi(TAPPA(v), 0, 1);      
+  const TAPPA = k => (INIZIO + (k - 1) * PASSO) / LUNGA, uDi = v => stringi(TAPPA(v), 0, 1);      
 
   let R3, scena, cam, comuni, stelle, K0, filo, moto = creaMoto(), foglio, quadro, lente, OG, lampada, luci = [], pronto = false, fatto = false;
   const premolt = { transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor };
@@ -83,14 +85,16 @@ if (C && C.oltre && C.oltre.ogni && dentro) (function () {
   async function costruisci() {
     R3 = new T.WebGLRenderer({ canvas: tela, context: acceso, alpha: true, antialias: false, premultipliedAlpha: true }); R3.setClearColor(0, 0); R3.debug.checkShaderErrors = /[?&]errori/.test(location.search);
     scena = new T.Scene(); cam = new T.PerspectiveCamera(42, 1, .3, 420);
-    comuni = { uSchermo: { value: new T.Vector2(1, 1) }, uSchermo2: { value: new T.Vector2(1, 1) }, uSu: { value: 0 }, uGiu: { value: -1.1 }, uPieno: { value: 0 }, uOra: { value: 0 } };
+    comuni = { uSchermo: { value: new T.Vector2(1, 1) }, uSchermo2: { value: new T.Vector2(1, 1) }, uSu: { value: 0 }, uGiu: { value: -1.1 }, uPieno: { value: 0 }, uOra: { value: 0 }, uVelo: { value: 0 } };
     
-    stretto = innerWidth < 900; rotte(); const giri = [], viste = [], pista = []; for (let k = 0; k < NT - 1; k++) giri.push(INIZIO + LEG * (k + .5)); for (let i = 0; i <= 60; i++) pista.push(scende.getPoint(i / 60)); for (let i = 0; i <= 400; i++) { pista.push(sulla(i / 400, new T.Vector3())); dentroV(ENTRA + (ESCE - ENTRA) * i / 400); pista.push(pos.clone()); }
-    for (let k = 0; k <= NT; k++) { const c = new T.PerspectiveCamera(stretto ? 54 : 42, stretto ? .47 : 1.92); if (k) { dentroV(k); c.position.copy(pos); c.quaternion.setFromRotationMatrix(M4.lookAt(pos, guarda, su)); } else { c.position.copy(scende.v0); c.quaternion.copy(qFuori); } c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert(); viste.push(c); }
-    await respiro(); K0 = creaCroci({ scena, comuni, premolt, via: sulla, LUNGA, giri, viste, volto: q1.setFromRotationMatrix(M4.lookAt(sale.v3, centro, su)).clone(), pista, telefono, caso, gauss, moto: moto.trama }); stelle = K0.piccole; await respiro();
+    stretto = innerWidth < 900; rotte(); const giri = [], viste = [], pista = []; for (let k = 0; k < NT - 1; k++) giri.push(TAPPA(k + 1.5) * LUNGA);  for (let i = 0; i <= 60; i++) pista.push(scende.getPoint(i / 60)); for (let i = 0; i <= 400; i++) { pista.push(sulla(i / 400, new T.Vector3())); dentroV(ENTRA + (ESCE - ENTRA) * i / 400); pista.push(pos.clone()); }
+    for (let k = 0; k <= NT; k++) { const c = new T.PerspectiveCamera(stretto ? 54 : 42, stretto ? .47 : 1.92); if (k) { dentroV(k); c.position.copy(pos); c.quaternion.setFromRotationMatrix(M4.lookAt(pos, guarda, su)); } else { c.position.copy(scende.v0); c.quaternion.copy(qFuori); } c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.lato = k ? TAPPE[k - 1].lato : 0; viste.push(c); }
+    for (let i = 0; i <= 40; i++) pista.push(sale.getPoint(i / 40)); [NT + .34, FUORIV].forEach(v => { telecamera(v, 1, 0); const c = new T.PerspectiveCamera(stretto ? 54 : 42, stretto ? .47 : 1.92); c.position.copy(cam.position); c.quaternion.copy(cam.quaternion); c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.lato = 0; viste.push(c); });      
+    await respiro(); K0 = creaCroci({ scena, comuni, premolt, via: sulla, LUNGA, giri, viste, pista, telefono, caso, gauss, moto: moto.trama }); stelle = K0.piccole; await respiro();
     const tri = new T.BufferGeometry(); tri.setAttribute("position", new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     const cielo = new T.Mesh(tri, new T.ShaderMaterial({ ...premolt, vertexShader: P.CIELO_V, fragmentShader: P.CIELO_F, uniforms: { ...comuni, uProInv: { value: cam.projectionMatrixInverse }, uGiro: { value: new T.Matrix3() }, tFoglio: { value: null }, uFoglio: { value: 0 }, uSposta: { value: 0 } } })); cielo.frustumCulled = false; cielo.renderOrder = -10; scena.add(cielo); scena.userData.cielo = cielo;
-    filo = filoDi(nastro(punti)); filo.renderOrder = 1; scena.add(filo);
+    filo = filoDi(nastro(punti)); filo.renderOrder = stretto ? 1 : 60;      
+    scena.add(filo);
     
     quadro = new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, samples: telefono ? 2 : 4 }); lente = new T.Scene(); const vetro = new T.Mesh(tri, new T.ShaderMaterial({ ...premolt, blending: T.NoBlending, vertexShader: P.PIANA_V, fragmentShader: P.LENTE_F, uniforms: { ...comuni, tScena: { value: quadro.texture }, uCorsa: { value: 0 }, uForma: { value: 1 } } })); vetro.frustumCulled = false; lente.add(vetro); lente.userData.u = vetro.material.uniforms;
     TAPPE.forEach((s, k) => { const u = TAPPA(k + 1), p = sulla(u, new T.Vector3()), t = sulla(u + .7 / LUNGA, new T.Vector3()).sub(sulla(u - .7 / LUNGA, new T.Vector3())).normalize(), n = new T.Vector3().crossVectors(t, new T.Vector3(0, 1, 0)).normalize(); s.p = p; s.t = t; s.n = n; });
@@ -111,26 +115,27 @@ if (C && C.oltre && C.oltre.ogni && dentro) (function () {
   
   
   
-  const a = new T.Vector3(), b = new T.Vector3(), t = new T.Vector3(), n = new T.Vector3(), su = new T.Vector3(0, 1, 0), pos = new T.Vector3(), guarda = new T.Vector3(), cuore = new T.Vector3(), centro = new T.Vector3(), q0 = new T.Quaternion(), q1 = new T.Quaternion(), M4 = new T.Matrix4();      
-  const ENTRA = .6, ESCE = NT + .12, FUORIV = NT + 1; let scende = null, sale = null, mira1 = new T.Vector3();
+  const a = new T.Vector3(), b = new T.Vector3(), t = new T.Vector3(), n = new T.Vector3(), su = new T.Vector3(0, 1, 0), pos = new T.Vector3(), guarda = new T.Vector3(), cuore = new T.Vector3(0, -2.5, 0), q0 = new T.Quaternion(), q1 = new T.Quaternion(), M4 = new T.Matrix4();      
+  const ENTRA = .6, ESCE = NT + .12, FUORIV = NT + 1; let scende = null, sale = null;
   function dentroV(v) { const u = uDi(v); sulla(u, a); sulla(u + 2 / LUNGA, t).sub(sulla(u - 2 / LUNGA, b)).normalize(); n.crossVectors(t, su).normalize();
-    const w = stringi(v, 1, NT), i = Math.min(NT - 1, Math.floor(w)), lato = mischia(TAPPE[i - 1].lato, TAPPE[i].lato, liscio(0, 1, w - i)), volo = v > 1 && v < NT ? Math.pow(Math.sin(Math.PI * (w - i)), 2) : 0, m = stretto ? 0 : 1;
-    pos.copy(a).addScaledVector(t, -(8.2 + volo * 2.6)).addScaledVector(su, 2.3 + volo * 1.5).addScaledVector(n, -lato * 1.7 * m);
-    sulla(u + 5 / LUNGA, guarda).lerp(b.copy(a).addScaledVector(t, 5), .55).addScaledVector(su, stretto ? -.4 : .55).addScaledVector(n, lato * .5 * m); return volo; }
-  const c0 = new T.Vector3(), c1 = new T.Vector3(), c2 = new T.Vector3(), MANICO = 38; let frena = 0, primaDi = new T.Vector3(), qFuori = new T.Quaternion(), qDentro = new T.Quaternion();
-  
-  
+    const w = stringi(v, 1, NT), i = Math.min(NT - 1, Math.floor(w)), lato = mischia(TAPPE[i - 1].lato, TAPPE[i].lato, liscio(0, 1, w - i)) * liscio(ENTRA, 1, v), volo = v > 1 && v < NT ? Math.pow(Math.sin(Math.PI * (w - i)), 2) : 0, m = stretto ? 0 : 1;
+    pos.copy(a).addScaledVector(t, -(8.2 + volo * 2.6)).addScaledVector(su, 2.3 + volo * 1.5).addScaledVector(n, -lato * .5 * m);
+    sulla(u + 5 / LUNGA, guarda).lerp(b.copy(a).addScaledVector(t, 5), .55).addScaledVector(su, stretto ? -.4 : .55).addScaledVector(n, lato * .15 * m); return volo; }
+  const c0 = new T.Vector3(), c1 = new T.Vector3(), c2 = new T.Vector3(), MANICO = 38; let frena = 0, primaDi = new T.Vector3(), qFuori = new T.Quaternion(), qDentro = new T.Quaternion(), qEsce = new T.Quaternion(), qFine = new T.Quaternion();
   function rotte() { const vel = v => { dentroV(v + .01); const x = pos.clone(); dentroV(v - .01); return x.sub(pos).multiplyScalar(50); }, occhio = (q, da, verso) => q.setFromRotationMatrix(M4.lookAt(da, verso, su));
-    const v0 = vel(ENTRA); dentroV(ENTRA); const p3 = pos.clone(), av = v0.clone().normalize(), p0 = p3.clone().addScaledVector(av, stretto ? -104 : -86).addScaledVector(su, 3), p1 = p0.clone().addScaledVector(av, 26), p2 = p3.clone().addScaledVector(av, -MANICO);
-    occhio(qFuori, p0, cuore.copy(av).applyAxisAngle(su, stretto ? 0 : .17).multiplyScalar(50).add(p0)); occhio(qDentro, p3, guarda); scende = new T.CubicBezierCurve3(p0, p1, p2, p3); primaDi.copy(av).negate(); frena = v0.length() * ENTRA / (3 * MANICO);
-    const v1 = vel(ESCE); dentroV(ESCE); mira1.copy(guarda); const e0 = pos.clone(), dx = new T.Vector3(1, 0, 0), l = stretto ? 1.5 : 1, f = sulla(1, new T.Vector3()); sulla(.60, centro); if (!stretto) centro.z += 16; sale = new T.CubicBezierCurve3(e0, e0.clone().addScaledVector(v1, (FUORIV - ESCE) / 3), f.clone().addScaledVector(dx, 62 * l).add(c0.set(0, 40, -18)), centro.clone().addScaledVector(dx, 96 * l).add(c0.set(0, 78 * l, -30))); }
+    
+    const v0 = vel(ENTRA); dentroV(ENTRA); const p3 = pos.clone(), av = v0.clone().normalize(), p0 = p3.clone().addScaledVector(av, -84).addScaledVector(su, 1.2);
+    occhio(qFuori, p0, cuore.copy(p0).addScaledVector(av, 50).addScaledVector(su, -2)); occhio(qDentro, p3, guarda); scende = new T.CubicBezierCurve3(p0, p0.clone().addScaledVector(av, 26), p3.clone().addScaledVector(av, -MANICO), p3); primaDi.copy(av).negate(); frena = v0.length() * ENTRA / (3 * MANICO);
+    
+    const v1 = vel(ESCE); dentroV(ESCE); const e0 = pos.clone(), e3 = e0.clone().addScaledVector(v1.clone().setY(0).normalize(), 44).addScaledVector(su, 5); occhio(qEsce, e0, guarda); occhio(qFine, e3, cuore.copy(e3).add(v1.clone().setY(0).setLength(50)).addScaledVector(su, -3));
+    sale = new T.CubicBezierCurve3(e0, e0.clone().addScaledVector(v1, (FUORIV - ESCE) / 3), e3.clone().addScaledVector(v1.clone().setY(0).normalize(), -14).addScaledVector(su, -1), e3); }
   function volta(q, verso) { q.setFromRotationMatrix(M4.lookAt(cam.position, verso, su)); return q; }
   
-  function curva(v) { const u = uDi(v), d = 9 / LUNGA; sulla(u - d, c0); sulla(u, c1); sulla(u + d, c2); const ax = c1.x - c0.x, az = c1.z - c0.z, bx = c2.x - c1.x, bz = c2.z - c1.z, g = Math.atan2(ax * bz - az * bx, ax * bx + az * bz) / 9; return .30 * Math.tanh(g * 22); }
+  function curva(v) { const u = uDi(v), d = 9 / LUNGA; sulla(u - d, c0); sulla(u, c1); sulla(u + d, c2); const ax = c1.x - c0.x, az = c1.z - c0.z, bx = c2.x - c1.x, bz = c2.z - c1.z, g = Math.atan2(ax * bz - az * bx, ax * bx + az * bz) / 9; return .16 * Math.tanh(g * 22); }
   function telecamera(v, salita, ora) { let fuori = 0, piega = 0;
     if (v < ENTRA) { const k = Math.max(0, v / ENTRA), A = .3, C3 = A + frena - 2, B = 1 - A - C3, x = k * (A + k * (B + k * C3)); dentroV(ENTRA); scende.getPoint(x, cam.position);
       cam.position.addScaledVector(primaDi, (1 - salita) * 14); cam.quaternion.slerpQuaternions(qFuori, qDentro, liscio(0, 1, x)); fuori = 1 - liscio(.12, 1, k); piega = curva(ENTRA) * .5 * liscio(.62, 1, k); }      
-    else if (v > ESCE) { const k = Math.min(1, (v - ESCE) / (FUORIV - ESCE)), x = k + .7 * k * k - .7 * k * k * k; dentroV(ESCE); sale.getPoint(x, cam.position); volta(q0, mira1); volta(q1, centro); cam.quaternion.slerpQuaternions(q0, q1, liscio(0, .66, x)); fuori = liscio(.05, .9, k); piega = curva(ESCE) * .5 * (1 - liscio(0, .5, k)) + Math.pow(Math.sin(Math.PI * k), 2) * .14; }
+    else if (v > ESCE) { const k = Math.min(1, (v - ESCE) / (FUORIV - ESCE)), x = k + .7 * k * k - .7 * k * k * k; dentroV(ESCE); sale.getPoint(x, cam.position); cam.quaternion.slerpQuaternions(qEsce, qFine, liscio(0, 1, x)); piega = curva(ESCE) * .5 * (1 - liscio(0, .5, k)); }
     else { const volo = dentroV(v); cam.position.copy(pos); volta(cam.quaternion, guarda); piega = curva(v) * mischia(.5, 1, volo); }
     cam.rotateZ(-piega); cam.translateY(Math.sin(ora * .5) * .05 * (1 - fuori)); return fuori; }
   let ultimoS = -1, ultimo = 0, vista = false, vPrima = 0, vS = 0, su0 = -.5, giu0 = -1.1, corsa = 0;
@@ -143,21 +148,21 @@ if (C && C.oltre && C.oltre.ogni && dentro) (function () {
     const ora = ms / 1000, U = comuni; U.uOra.value = ora % 3600; U.uSu.value = su0; U.uGiu.value = giu0; O.coperto = su0 > 1.98 && giu0 < -1.09; O.notte = su0 > -.3; U.uPieno.value = O.coperto ? 1 : 0;
     moto.passo(dt); const CU = scena.userData.cielo.material.uniforms, co = O.coperto ? null : foglio.passo(ms, s, giu0 > -1.09); CU.uFoglio.value = co ? 1 : 0; if (co) { CU.tFoglio.value = co[0]; CU.uSposta.value = co[1]; }
     const fuori = telecamera(v, liscio(.2, 1.2, s), ora), den = 1 - fuori; cam.updateMatrixWorld(); scena.userData.cielo.material.uniforms.uGiro.value.setFromMatrix4(cam.matrixWorld);
-    const u = uDi(v), F = filo.material.uniforms, forza = liscio(.40, .72, v) * 1; F.uSolido.value = liscio(NT + .1, NT + .7, v); F.uSpesso.value = K0.spesso.value * mischia(stretto ? 1 : .72, 1.9, liscio(NT + .2, NT + .8, v)); F.uTesta.value = u * LUNGA; F.uNebbia.value = v > ESCE ? mischia(.012, .0045, fuori) : .012; K0.nebbia.value = v > ESCE ? mischia(.045, .008, fuori) : mischia(.034, .022, fuori); K0.da.value = mischia(44, v > ESCE ? 130 : 58, fuori);      
+    const u = uDi(v), F = filo.material.uniforms, forza = 1; F.uSpesso.value = K0.spesso.value * (stretto ? 1 : .72); F.uTesta.value = u * LUNGA; F.uNebbia.value = .012; K0.nebbia.value = .020; K0.da.value = 58;      
     F.uForza.value = forza; filo.visible = forza > .002;      
     const M = stelle.material.uniforms; M.uNebbia.value = mischia(.0085, .0045, fuori); M.uApri.value = 1.6 * den;
     lente.userData.u.uCorsa.value = liscio(1.2, 2, su0) * (1 - liscio(-1, 0, giu0)) * mischia(.62, .42, fuori) + corsa * .55;
     OG.B.passoMouse(dt); const topo = OG.B.mouse;
-    TAPPE.forEach((o, k) => { const d = v - (k + 1), apre = liscio(-.46, -.12, d), resta = stretto ? 1 - liscio(.05, .13, d) : 1 - liscio(.065, .14, d);
+    TAPPE.forEach((o, k) => { const d = v - (k + 1), apre = liscio(-.46, -.12, d), resta = 1 - liscio(.32, .40, d);
       if (o.film) { if (Math.abs(d) < 1.3 && o.film.preload === "none") { o.film.preload = "auto"; o.film.load(); } const gira = vivo && d > -.5 && d < .4; if (gira !== o.gira) { o.gira = gira; window.mkMac && mkMac.presta && mkMac.presta(gira); if (gira) o.film.play().catch(() => {}); else o.film.pause(); } }      
       o.G.visible = apre > .001 && resta > .001; if (!o.G.visible) return; o.fa.vede.value = liscio(0, .3, apre) * resta;
-      o.G.position.copy(o.p).addScaledVector(o.t, (stretto ? 2.2 : 3.4) + 3.6 * liscio(0, .14, d)).addScaledVector(o.n, o.lato * (stretto ? .1 : .75 + .9 * liscio(.02, .16, d))).addScaledVector(su, stretto ? .75 : 1.6); o.G.scale.setScalar(stretto ? .52 : .84);
-      b.copy(o.p).addScaledVector(o.t, -8.2).addScaledVector(o.n, -o.lato * 1.7).addScaledVector(su, 2.3); o.G.lookAt(b); const verso = Math.atan2(b.x - o.G.position.x, b.z - o.G.position.z); o.G.rotateY(o.lato * -.12 + topo.lx * .16); o.G.rotateX(-topo.ly * .11);
+      o.G.position.copy(o.p).addScaledVector(o.t, stretto ? 2.2 + 3.6 * liscio(0, .14, d) : 3.4).addScaledVector(o.n, o.lato * (stretto ? .1 : o.lato < 0 ? 3.1 : 3.2)).addScaledVector(su, stretto ? .75 : 1.75); o.G.scale.setScalar(stretto ? .52 : o.lato < 0 ? .9 : .92);
+      b.copy(o.p).addScaledVector(o.t, -8.2).addScaledVector(o.n, -o.lato * .5).addScaledVector(su, 2.3); o.G.lookAt(b); const verso = Math.atan2(b.x - o.G.position.x, b.z - o.G.position.z); o.G.rotateY(o.lato * -.12 + topo.lx * .16); o.G.rotateX(-topo.ly * .11);
       lampada.target.position.copy(o.G.position); lampada.position.copy(o.G.position).add(c0.set(-7.5 * o.lato, 7, 7.5).applyAxisAngle(su, verso)); o.G.updateMatrixWorld(); o.fa.passo({ d, apre, ora, dt, cam });
       });
     
-    const verso = v >= vPrima ? 1 : -1; vPrima = v; const dentroQui = su0 > 1.45 && giu0 < -1.04; mostra(scritte[0], dentroQui, su0 < 2 || giu0 > -1.09 ? 1 : verso); lista.passo(v, dentroQui && v < NT + .55, vivo); let calma = 0, chi = 0; TAPPE.forEach((o, k) => { const d = Math.abs(v - (k + 1)); mostra(scritte[k + 1], v - k - 1 > -.2 && v - k - 1 < .15, verso); const c = 1 - liscio(.18, .4, d); if (c > calma) { calma = c; chi = k; } });
-    const S = stelle.material.uniforms; S.uCalma.value = calma * .85; if (stretto) K0.scheda.value.set(.05, .42, .7 * (1 - liscio(NT + .45, NT + .8, v))); else K0.scheda.value.set(.15, .12, .92 * (1 - liscio(NT + .45, NT + .8, v))); K0.passo({ ora, tappa: calma, fine: v > ESCE ? fuori : 0 }); filo.material.uniforms.uCalma.value = calma * .82; filo.material.uniforms.uQuieto.value = S.uQuieto.value; if (stretto) S.uQuieto.value.set(0, 0, 1, .42); else S.uQuieto.value.set(.74, .0, 1.1, .34);
+    const verso = v >= vPrima ? 1 : -1; vPrima = v; const dentroQui = su0 > 1.45 && giu0 < -1.04; mostra(scritte[0], dentroQui, su0 < 2 || giu0 > -1.09 ? 1 : verso); lista.passo(v, dentroQui && v < NT + .55, vivo); comuni.uVelo.value = stretto ? 0 : lista.luce(); let calma = 0, chi = 0; TAPPE.forEach((o, k) => { const d = Math.abs(v - (k + 1)); mostra(scritte[k + 1], stretto ? v - k - 1 > -.2 && v - k - 1 < .15 : v - k - 1 > -.2 && v - k - 1 < .13, verso); const c = 1 - liscio(.18, .4, d); if (c > calma) { calma = c; chi = k; } });
+    const S = stelle.material.uniforms; S.uCalma.value = 0; K0.passo(ora); filo.material.uniforms.uCalma.value = stretto ? calma * .85 : 0; filo.material.uniforms.uQuieto.value = S.uQuieto.value; if (stretto) S.uQuieto.value.set(0, 0, 1, .42); else if (TAPPE[chi].lato > 0) S.uQuieto.value.set(.16, .1, .50, .52); else S.uQuieto.value.set(.50, .1, .86, .52);
     R3.setRenderTarget(quadro); R3.render(scena, cam); R3.setRenderTarget(null); R3.render(lente, cam); }
 
   const prima = O.ogni; O.ogni = function (ms, y) { prima(ms, y); passo(ms, y); };

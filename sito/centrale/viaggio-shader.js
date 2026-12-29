@@ -43,9 +43,8 @@ export const PIANA_V = `varying vec2 vUv; void main() { vUv = position.xy * .5 +
 export const CROCE_V = `attribute vec3 aDopo; attribute float aLato; uniform float uSpesso; uniform vec2 uSchermo2; varying float vZ;
   void main() { vec4 v = modelViewMatrix * vec4(position, 1.); vec4 a = projectionMatrix * v, b = projectionMatrix * modelViewMatrix * vec4(aDopo, 1.); vZ = -v.z;
     vec2 d = (b.xy / max(b.w, .05) - a.xy / max(a.w, .05)) * uSchermo2; d = length(d) > 1e-4 ? normalize(d) : vec2(1., 0.); a.xy += vec2(-d.y, d.x) * aLato * uSpesso * (.74 + 1.35 * exp(-max(vZ, 0.) / 34.)) / uSchermo2 * a.w; gl_Position = a; }`;
-export const CROCE_F = NOTTE + `uniform float uForza, uNebbia, uDa, uCalma; uniform vec3 uScheda; uniform vec4 uQuieto; varying float vZ;
-  void main() { float f = uForza * smoothstep(.8, 5., vZ) * exp(-max(0., vZ - uDa) * uNebbia) * notte(gl_FragCoord.xy); vec3 col = mix(vec3(.56, .576, .608), vec3(.95, .955, .97), exp(-max(0., vZ - uDa) * uNebbia * .8));
-    vec2 s = gl_FragCoord.xy / uSchermo, q = smoothstep(uQuieto.xy - .09, uQuieto.xy + .03, s) * (1. - smoothstep(uQuieto.zw - .03, uQuieto.zw + .09, s)); f *= 1. - q.x * q.y * uCalma; f *= 1. - uScheda.z * (1. - smoothstep(uScheda.x, uScheda.x + uScheda.y, s.x)); if (f < .003) discard; gl_FragColor = vec4(col * f, f); }`;      
+export const CROCE_F = NOTTE + `uniform float uForza, uNebbia, uDa; varying float vZ;
+  void main() { float l = exp(-max(0., vZ - uDa) * uNebbia), f = uForza * smoothstep(.3, 1.4, vZ) * l * notte(gl_FragCoord.xy); vec3 col = mix(vec3(.56, .576, .608), vec3(.95, .955, .97), pow(l, .8)); if (f < .003) discard; gl_FragColor = vec4(col * f, f); }`;
 
 
 export const FILO_V = `attribute vec3 aDopo; attribute float aLato, aLungo; uniform float uSpesso, uTesta, uSolido; uniform vec2 uSchermo2; varying float vLungo, vZ;
@@ -54,7 +53,7 @@ export const FILO_V = `attribute vec3 aDopo; attribute float aLato, aLungo; unif
     float x = max(uTesta - aLungo, 0.), grosso = 1. + (1. - uSolido) * 2.4 * smoothstep(0., .7, x) * exp(-x / 1.5); a.xy += vec2(-d.y, d.x) * aLato * uSpesso * grosso * (1. + 1.5 * exp(-max(vZ, 0.) / 9.)) / uSchermo2 * a.w; gl_Position = a; }`;      
 export const FILO_F = NOTTE + `uniform float uTesta, uForza, uNebbia, uSolido, uCalma; uniform vec3 uColore; uniform vec4 uQuieto; varying float vLungo, vZ;
   void main() { float x = uTesta - vLungo, dietro = smoothstep(-.12, .02, x), scia = max(x, 0.); vec3 col = mix(uColore, vec3(.56, .576, .608), (1. - uSolido) * smoothstep(1.5, 12., scia) * .85);
-    float f = max(mix(.40 * exp(min(x, 0.) / 60.), .14 + .46 * exp(-scia / 15.) + .5 * exp(-scia / 1.8), dietro), uSolido) * uForza * smoothstep(1.2, 4., vZ) * exp(-vZ * uNebbia) * notte(gl_FragCoord.xy);
+    float f = max(mix(.40 * exp(min(x, 0.) / 42.), .14 + .46 * exp(-scia / 15.) + .5 * exp(-scia / 1.8), dietro), uSolido) * uForza * smoothstep(1.2, 4., vZ) * exp(-vZ * uNebbia) * notte(gl_FragCoord.xy);
     vec2 s = gl_FragCoord.xy / uSchermo, q = smoothstep(uQuieto.xy - .09, uQuieto.xy + .03, s) * (1. - smoothstep(uQuieto.zw - .03, uQuieto.zw + .09, s)); f *= 1. - q.x * q.y * uCalma; if (f < .003) discard; gl_FragColor = vec4(col * f, f); }`;
 
 
